@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 2,
+  "name": "Exemplo · painel organizado",
+  "nodes": [
+    {
+      "id": "BX1",
+      "key": "enclosure-panel",
+      "x": 0,
+      "y": 0,
+      "layout": {
+        "width": 400,
+        "height": 300,
+        "depth": 180
+      }
+    },
+    {
+      "id": "TR1",
+      "key": "rail-din",
+      "x": 46,
+      "y": 174,
+      "parentId": "BX1",
+      "layout": {
+        "width": 354,
+        "height": 35,
+        "depth": 7.5
+      }
+    },
+    {
+      "id": "CD1",
+      "key": "wiring-duct",
+      "x": 40,
+      "y": 358,
+      "parentId": "BX1",
+      "layout": {
+        "width": 360,
+        "height": 25,
+        "depth": 25
+      }
+    },
+    {
+      "id": "Q1",
+      "key": "breaker-3p",
+      "label": "Proteção geral",
+      "x": 80,
+      "y": 121,
+      "parentId": "BX1",
+      "rotation": 0,
+      "railId": "TR1"
+    },
+    {
+      "id": "K1",
+      "key": "contactor-3p",
+      "label": "Contator da carga",
+      "x": 260,
+      "y": 132,
+      "parentId": "BX1",
+      "rotation": 0,
+      "railId": "TR1"
+    },
+    {
+      "id": "PS1",
+      "key": "supply-din-12v",
+      "label": "Alimentação 12 V",
+      "x": 560,
+      "y": 83.8,
+      "parentId": "BX1",
+      "rotation": 0,
+      "railId": "TR1"
+    },
+    {
+      "id": "U1",
+      "key": "uno",
+      "label": "Controle Arduino",
+      "x": 100,
+      "y": 455,
+      "parentId": "BX1"
+    },
+    {
+      "id": "U2",
+      "key": "buck-lm2596",
+      "label": "Conversor 5 V",
+      "x": 360,
+      "y": 480,
+      "parentId": "BX1"
+    }
+  ],
+  "wires": [
+    {
+      "a": "PS1",
+      "p": 2,
+      "b": "U2",
+      "q": 0,
+      "c": "#dc7261"
+    },
+    {
+      "a": "PS1",
+      "p": 0,
+      "b": "U2",
+      "q": 1,
+      "c": "#6d9cc4"
+    },
+    {
+      "a": "U2",
+      "p": 2,
+      "b": "U1",
+      "q": 7,
+      "c": "#e9b95c"
+    },
+    {
+      "a": "U2",
+      "p": 3,
+      "b": "U1",
+      "q": 11,
+      "c": "#6d9cc4"
+    }
+  ]
+}
