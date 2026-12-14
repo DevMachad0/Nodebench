@@ -1,0 +1,19 @@
+{
+  "name": "nodebench",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Editor de circuitos e montagens eletrônicas",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "test:ui": "python tests/run_ui.py"
+  },
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}

@@ -4,7 +4,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const context=vm.createContext({structuredClone});
 for(const file of ['services/board-drawing.js','services/component-values.js','services/connections.js','services/board-configuration.js','components/controllers/arduino-mega-2560.js','components/controllers/mega-wifi-r3.js']){
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src',file),'utf8'),context);
 }
 vm.runInContext(`
 const part=parts['mega-wifi'];

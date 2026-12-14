@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nodebench · Painel</title>
+    <script>
+      const tab = location.hash.slice(1);
+      const valid = ["overview", "projects", "users", "account"].includes(tab) ? tab : "overview";
+      location.replace("./?view=" + valid);
+    </script>
+  </head>
+  <body></body>
+</html>

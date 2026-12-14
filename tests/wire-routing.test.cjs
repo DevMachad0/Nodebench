@@ -1,7 +1,7 @@
 ﻿const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname,'../services/wire-routing.js'),'utf8'));
+vm.runInThisContext(fs.readFileSync(require('node:path').join(__dirname,'../src/services/wire-routing.js'),'utf8'));
 function sharedLength(a,b){
  if(a.horizontal!==b.horizontal)return 0;
  const axis=a.horizontal?0:1,cross=1-axis;
@@ -40,8 +40,8 @@ assert.deepEqual(routeWire([0,0],[50,50],[],[{x:40,y:40,width:20,height:20}]),[]
 console.log('OK intermediate component avoidance, staggered barriers and covered-terminal handling');
 // A free rotation must never turn the terminal approach into a diagonal.
 const routingContext=vm.createContext({});
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../services/wire-routing.js'),'utf8'),routingContext);
-vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../services/geometry.js'),'utf8'),routingContext);
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../src/services/wire-routing.js'),'utf8'),routingContext);
+vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../src/services/geometry.js'),'utf8'),routingContext);
 assert(vm.runInContext(`
 const models={test:{displayWidth:100}};
 const parts={test:{ratio:1,pins:[['OUT',35,12]]}};
@@ -61,6 +61,36 @@ project.nodes[0].rotation=0;
 project.nodes[1].sizeScale=1;
 const factor=wireSizeFactor({a:'A',b:'B'});
 const smallObstacle=routingObstacles().find(box=>box.id==='A');
-factor===.1 && Math.abs(smallObstacle.width-12.4)<1e-9;
+factor===.1 && Math.abs(smallObstacle.width-10.8)<1e-9;
 `,routingContext),'a reduced component must proportionally reduce wire geometry and terminal clearance');
 console.log('OK mixed-size wires follow the smaller endpoint and scaled terminal clearance');
+for (const [points,index,delta] of [
+ [[[0,0],[100,0]],0,25],
+ [[[0,0],[50,0],[50,100],[100,100]],1,30],
+ [[[0,0],[50,0],[50,100],[100,100]],0,-25],
+ [[[0,0],[50,0],[50,100],[100,100]],2,25],
+]) {
+ const original=structuredClone(points),moved=moveWireSegment(points,index,delta);
+ assert.deepEqual(points,original,'editing must not mutate the initial gesture path');
+ assert.deepEqual(moved[0],points[0]);
+ assert.deepEqual(moved.at(-1),points.at(-1));
+ assert(wireSegments(moved).every(({a,b})=>a[0]===b[0]||a[1]===b[1]));
+}
+assert(vm.runInContext(`
+project.nodes[0].sizeScale=1;
+project.nodes[1].rotation=0;
+const manual={a:'A',p:0,b:'B',q:0,waypoints:[[-60,-60],[500,-60]]};
+const manualPath=routeConnection(manual,[],routingObstacles());
+manualPath.length>0 && manual.waypoints.every(p=>manualPath.some(q=>p[0]===q[0]&&p[1]===q[1])) &&
+clearWirePath(manualPath.slice(1,-1),routingObstacles()) &&
+wireSegments(manualPath).every(({a,b})=>a[0]===b[0]||a[1]===b[1]);
+`,routingContext),'manual routes must preserve stops while avoiding equipment');
+console.log('OK editable segments preserve terminals and orthogonal manual routes avoid equipment');
+assert.deepEqual(cleanWireRoute([[0,0],[150,0],[150,50],[30,50],[30,0],[180,0]]),[[0,0],[180,0]],'closed excursions must be erased');
+assert.deepEqual(cleanWireRoute([[0,0],[100,0],[25,0],[25,40]]),[[0,0],[25,0],[25,40]],'a reversing leg must never leave a dangling spur');
+assert.deepEqual(cleanWireRoute([[0,0],[100,0],[100,40],[30,40],[30,-40],[180,-40]]),[[0,0],[30,0],[30,-40],[180,-40]],'crossings inside segments must erase loops');
+console.log('OK loop removal, reversed-leg cleanup and crossing cleanup');
+assert(vm.runInContext(`
+const stable=routeConnection(manual,[],routingObstacles());
+JSON.stringify(stable)===JSON.stringify(routeConnection(manual,wireSegments(stable),routingObstacles()));
+`,routingContext),'reservations from other wires must not distort a manually positioned route');

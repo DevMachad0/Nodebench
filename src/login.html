@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nodebench · Entrar</title>
+    <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
+  </head>
+  <body class="page authpage">
+    <div class="authwrap">
+      <section class="authcard" id="loginStep" hidden>
+        <div class="authbrand">
+          <img src="assets/brand/nodebench.svg" alt="" />
+          <div>
+            <strong>Nodebench</strong>
+            <span>EDITOR DE CIRCUITOS</span>
+          </div>
+        </div>
+        <div class="authhead">
+          <span class="eyebrow"><span class="greenline"></span> ACESSO AO SISTEMA</span>
+          <h1>Entrar na conta</h1>
+          <p>Informe o e-mail e a senha fornecidos pelo administrador.</p>
+        </div>
+        <form id="loginForm">
+          <label>
+            E-mail
+            <input id="email" type="email" autocomplete="username" placeholder="nome@instituicao.com" required />
+          </label>
+          <label>
+            Senha
+            <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          </label>
+          <p class="error" id="loginError" role="alert"></p>
+          <button class="btn primary lg" type="submit">Entrar</button>
+        </form>
+      </section>
+
+      <section class="authcard" id="changeStep" hidden>
+        <div class="authbrand">
+          <img src="assets/brand/nodebench.svg" alt="" />
+          <div>
+            <strong>Nodebench</strong>
+            <span>SEGURANÇA DA CONTA</span>
+          </div>
+        </div>
+        <div class="authhead">
+          <span class="eyebrow"><span class="greenline"></span> REDEFINIÇÃO OBRIGATÓRIA</span>
+          <h1>Crie sua nova senha</h1>
+          <p>Olá, <strong id="changeName"></strong>. Defina uma senha pessoal para liberar o acesso ao sistema.</p>
+        </div>
+        <form id="changeForm">
+          <label id="currentPasswordField">
+            Senha atual
+            <input id="currentPassword" type="password" autocomplete="current-password" required />
+          </label>
+          <label>
+            Nova senha
+            <input id="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Mínimo 8 caracteres" required />
+          </label>
+          <label>
+            Confirmar nova senha
+            <input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Repita a nova senha" required />
+          </label>
+          <div class="hintbox">Use pelo menos 8 caracteres, combinando letras e números.</div>
+          <p class="error" id="changeError" role="alert"></p>
+          <button class="btn primary lg" type="submit">Salvar nova senha e entrar</button>
+          <button class="btn ghost" type="button" id="changeLogout">Voltar ao login</button>
+        </form>
+      </section>
+    </div>
+    <script src="services/api-client.js"></script>
+    <script src="pages/login.js"></script>
+  </body>
+</html>

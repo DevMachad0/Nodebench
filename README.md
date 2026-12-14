@@ -2,19 +2,64 @@
 
 Editor visual de esquemas de ligação e organização de montagens eletrônicas. Permite posicionar componentes, conectar seus terminais e planejar a distribuição de equipamentos dentro de caixas, com trilhos DIN e canaletas.
 
-O projeto usa **HTML, CSS e JavaScript**, com arquivos organizados por responsabilidade. A aplicação funciona localmente, sem backend, instalação de dependências ou etapa de compilação. Os desenhos dos componentes são SVGs autorais gerados pelo próprio código.
+O projeto usa **Node.js** para servir o editor em **HTML, CSS e JavaScript**. O editor fica em `src/`, organizado por responsabilidade, e `server.js` na raiz serve essa pasta. A aplicação funciona localmente, sem etapa de compilação ou dependências npm externas. Os desenhos dos componentes são SVGs autorais gerados pelo próprio código.
 
-## Como abrir
+## Como executar
 
-1. Baixe ou clone este repositório.
-2. Abra o arquivo [`index.html`](index.html) em um navegador atualizado.
-3. Escolha um componente na biblioteca ou arraste-o para a bancada.
+Com **Node.js 22 ou superior** instalado, execute na raiz do projeto:
+
+```sh
+npm install
+npm start
+```
+
+Abra **http://127.0.0.1:3002** no navegador. Escolha um componente na biblioteca ou arraste-o para a bancada.
+
+Para desenvolvimento, `npm run dev` reinicia o servidor quando seu código muda. Atualize a página para visualizar alterações no editor. `Ctrl+C` encerra o servidor.
+
+O servidor aceita as variáveis `PORT` (padrão `3002`) e `HOST` (padrão `127.0.0.1`). Por exemplo, no PowerShell:
+
+```powershell
+$env:PORT = "3001"
+npm start
+```
 
 O salvamento automático usa o armazenamento local do navegador. Para manter uma cópia ou transferir a montagem para outro computador, use **Exportar projeto**. O botão **Abrir** importa os arquivos JSON exportados pelo editor.
 
+Se você usava o editor abrindo o HTML diretamente, exporte a montagem na aba antiga e importe no novo endereço HTTP. O navegador mantém armazenamentos separados por endereço; mantenha o mesmo host e porta para continuar acessando seus projetos salvos.
+
+## Usuários e banco de dados (MongoDB)
+
+Com `DATA_BASE` definido no `.env`, o sistema passa a exigir login e guarda usuários e projetos no MongoDB (banco `DB_NAME`, padrão `nodebench`). Sem `DATA_BASE`, o editor funciona apenas localmente, sem login. Veja `.env.example`.
+
+- **Tipos de usuário:** `admin` (gerencia usuários e vê todos os projetos) e `aluno` (vê apenas os próprios projetos).
+- **Primeiro administrador:** criado automaticamente a partir de `ADMIN_EMAIL` e `ADMIN_PASSWORD` quando não há nenhum admin.
+- **Senha provisória:** todo usuário criado (ou com senha redefinida pelo admin) precisa definir uma nova senha no primeiro acesso. Até lá, a API bloqueia as demais rotas.
+- **Painel** (`/painel.html`): visão geral com números do sistema, listagem de projetos com busca e ordenação, cadastro/edição/desativação de usuários e redefinição de senha (admin), e troca da própria senha.
+- **Editor:** **Salvar no banco** (ou `Ctrl+S`) grava o projeto; depois disso, cada alteração é enviada automaticamente.
+
+Senhas são armazenadas com `scrypt`; a sessão usa cookie `HttpOnly` com `SameSite=Strict`, expira após `SESSION_HOURS` horas e é encerrada quando a senha é trocada/redefinida ou o usuário é desativado.
+
+### API
+
+| Método e rota | Acesso | Descrição |
+| --- | --- | --- |
+| `POST /api/auth/login` | público | Login (`email`, `password`) |
+| `POST /api/auth/logout` | logado | Encerra a sessão |
+| `GET /api/auth/me` | logado | Usuário atual |
+| `POST /api/auth/change-password` | logado | Define nova senha (`currentPassword`, `newPassword`) |
+| `GET /api/users` | admin | Lista (`search`, `role`, `status`, `page`, `limit`) |
+| `POST /api/users` | admin | Cadastra (`name`, `email`, `role`, `password` opcional) e devolve a senha provisória |
+| `GET`/`PATCH /api/users/:id` | admin | Consulta / edita (`name`, `email`, `role`, `active`) |
+| `POST /api/users/:id/reset-password` | admin | Gera senha provisória e exige redefinição |
+| `GET /api/projects` | logado | Lista (`search`, `sort`, `page`; admin: `scope=all`, `ownerId`) |
+| `POST /api/projects` | logado | Cria (`name`, `data`, `description`) |
+| `GET`/`PUT`/`DELETE /api/projects/:id` | dono ou admin | Abre / atualiza / exclui |
+| `GET /api/stats` | logado | Totais de projetos (e de usuários, para admin) |
+
 ## Recursos
 
-- Biblioteca com busca e 43 componentes, incluindo peças elétricas e elementos de montagem.
+- Biblioteca com busca e 46 componentes, incluindo entradas externas, peças elétricas e elementos de montagem.
 - Conexões por clique ou arraste entre os terminais dos componentes.
 - Roteamento ortogonal que evita equipamentos e procura separar os percursos dos fios.
 - Seleção de múltiplas peças por arraste ou com **Shift**, movimentação, cópia e duplicação.
@@ -30,6 +75,7 @@ O salvamento automático usa o armazenamento local do navegador. Para manter uma
 
 | Categoria | Componentes |
 | --- | --- |
+| Entradas | Entrada de fase (L), entrada de neutro (N) e entrada DC externa (+V e 0V) |
 | Microcontroladores | Arduino UNO, Mega 2560, Mega + WiFi R3 e ESP32 DevKitC |
 | Sensores | HC-SR04, DHT11, obstáculos infravermelho, tensão AC ZMPT101B, pressão na tubulação, sonda NTC e DS18B20 |
 | Passivos | Resistor, capacitor cerâmico, capacitor eletrolítico, potenciômetro rotativo e trimpot |
@@ -45,6 +91,10 @@ A opção **Pinagem e referência** apresenta os terminais, as conexões interna
 ## Ligações e configurações
 
 Arraste de um terminal até outro para criar uma ligação. Também é possível clicar no terminal de origem e depois no destino. O editor recalcula os percursos quando as peças se movem.
+
+Para organizar um fio, arraste diretamente qualquer trecho da linha. O trecho acompanha o movimento, mantendo curvas em 90° e contornando os componentes, sem abrir o painel lateral. **Esc** cancela o ajuste. O painel de camadas permite mudar a cor, excluir e voltar ao **Trajeto automático**. Os trajetos personalizados são salvos e exportados com o projeto e permitem desfazer/refazer.
+
+Para usar uma canaleta, escolha-a em **Passar na canaleta…**, no painel de camadas, ou arraste um trecho paralelo para o centro dela até aparecer o destaque de encaixe. O fio passa pelo canal e acompanha a canaleta quando ela se move. Isso funciona dentro e fora das caixas. Use **Shift + clique** para encaminhar vários fios de uma vez.
 
 As conexões internas modeladas incluem grupos de contatos de protoboard, bornes, barramentos e saídas duplicadas de fontes. Esses grupos mantêm a continuidade documentada sem juntar polos ou fases distintos.
 
@@ -63,6 +113,7 @@ Adicione uma caixa pela categoria **Caixas e montagem**. Selecione-a para ajusta
 - Dentro da caixa, os componentes usam uma escala física comum baseada nas medidas em milímetros. O zoom altera a visualização, e o tamanho percentual da peça solta não força seu encaixe na caixa.
 - A inserção considera o espaço disponível e a profundidade. Peças que não couberem permanecem fora ou mantêm sua posição.
 - Equipamentos DIN compatíveis procuram espaço no trilho durante a inserção. O encaixe também pode ser feito ao aproximar a peça pelo arraste ou pelo menu de fixação.
+- Arraste o trilho ou sua etiqueta para mover junto todos os componentes atribuídos, inclusive os ocultos. As peças sem atribuição permanecem no lugar.
 - A canaleta orienta o roteamento dos fios internos. Ligações externas podem sair da caixa.
 - Mover ou duplicar uma caixa inclui sua montagem. Ocultar ou excluir a caixa também afeta seu conteúdo, com suporte a desfazer.
 - Para mover a caixa, use sua borda ou **Mover caixa**. Um arraste no interior vazio permite selecionar as peças da montagem.
@@ -73,7 +124,7 @@ Veja o [guia de caixas e montagem](docs/enclosures.md) para mais detalhes.
 
 ## Projeto de exemplo
 
-No editor, clique em **Abrir** e selecione [`examples/organized-panel.json`](examples/organized-panel.json).
+No editor, clique em **Abrir** e selecione [`src/examples/organized-panel.json`](src/examples/organized-panel.json).
 
 O exemplo contém uma caixa de 400 × 300 × 180 mm com trilho, canaleta, disjuntor, contator, fonte de 12 V, regulador e Arduino. As quatro ligações mostram a distribuição DC entre a fonte, o regulador e a placa. O circuito AC e o comando do contator ficam sem fiação nesse exemplo de organização.
 
@@ -103,53 +154,40 @@ Use a roda do mouse para alterar o zoom. Os atalhos de edição com `Ctrl` tamb�
 
 ```text
 Nodebench/
-├── index.html           # Entrada da aplicação
-├── assets/              # Marca e ícones
-├── components/          # Desenhos, terminais e referências das peças
-│   ├── connectors/
-│   ├── controllers/
-│   ├── enclosures/
-│   ├── modules/
-│   ├── passives/
-│   ├── power/
-│   ├── prototyping/
-│   ├── sensors/
-│   └── switchgear/
-├── editor/              # Interface, ferramentas e painéis
-│   ├── canvas/
-│   ├── panels/
-│   └── tools/
-├── services/            # Geometria, conexões, roteamento e persistência
-├── styles/              # Estilos e adaptação da interface
-├── examples/            # Projetos JSON para importar
-├── docs/                # Guias de uso
-└── tests/               # Testes de lógica, pinagem e interface
+  package.json          # Comandos npm e requisitos de Node.js
+  package-lock.json     # Registro de dependencias
+  server.js             # Servidor HTTP Node.js que serve src/
+  src/
+    index.html          # Entrada do editor
+    assets/             # Marca e icones
+    components/         # Desenhos, terminais e referencias
+    editor/             # Interface, ferramentas e paineis
+    services/           # Geometria, conexoes, roteamento e persistencia
+    styles/             # Estilos da interface
+    examples/           # Projetos JSON para importar
+  docs/                 # Guias de uso
+  tests/                # Testes Node.js e de interface por HTTP
 ```
 
-Os componentes definem desenho e terminais no mesmo sistema de coordenadas. As medidas de montagem, suas fontes e as estimativas ficam em [`services/component-dimensions.js`](services/component-dimensions.js).
+Os componentes definem desenho e terminais no mesmo sistema de coordenadas. As medidas de montagem, suas fontes e as estimativas ficam em [`src/services/component-dimensions.js`](src/services/component-dimensions.js).
 
 ## Testes
 
 Os testes de lógica usam **Node.js** e não exigem pacotes adicionais:
 
 ```sh
-node tests/wire-routing.test.cjs
-node tests/distribution-potentiometer.test.cjs
-node tests/mega-wifi.test.cjs
-node tests/power-components.test.cjs
-node tests/enclosure-layout.test.cjs
-node tests/enclosure-routing.test.cjs
+npm test
 ```
 
 Os testes de interface usam **Python, Playwright e Microsoft Edge instalado**:
 
 ```sh
 python -m pip install playwright
+npm run test:ui
 python tests/pinout_audit.py
-python tests/enclosure_ui.py
 ```
 
-A auditoria verifica os 868 terminais elétricos atuais por clique e posicionamento após rotação. Os demais testes cobrem rotas de fios, continuidade, configurações da placa Mega + WiFi, escala física, encaixe DIN, hierarquia das caixas e importação/exportação.
+Os testes de interface iniciam e encerram um servidor Node isolado automaticamente. A auditoria verifica os terminais elétricos por clique e posicionamento após rotação. Os demais testes cobrem o servidor HTTP, rotas de fios, continuidade, configurações da placa Mega + WiFi, escala física, encaixe DIN, hierarquia das caixas e importação/exportação.
 
 ## Dados do projeto
 

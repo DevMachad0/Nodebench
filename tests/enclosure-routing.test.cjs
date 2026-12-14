@@ -5,7 +5,7 @@ const vm = require("node:vm");
 const context = vm.createContext({});
 for (const file of ["services/geometry.js", "services/wire-routing.js"]) {
   vm.runInContext(
-    fs.readFileSync(path.join(__dirname, "..", file), "utf8"),
+    fs.readFileSync(path.join(__dirname, "..", "src", file), "utf8"),
     context,
   );
 }
@@ -104,3 +104,26 @@ routingObstacles().every(box=>box.id==='B');
 console.log(
   "OK mechanical overlays, enclosure confinement, parallel duct lanes, obstructions, hidden fixtures and external links",
 );
+assert(vm.runInContext(`
+project.nodes[0].hidden=false;
+project.nodes.find(n=>n.id==='B').parentId='BOX';
+project.nodes.find(n=>n.id==='DUCT').hidden=false;
+const assigned={...wire1,ductId:'DUCT'};
+const assignedPath=routeConnection(assigned,[],routingObstacles());
+assignedPath.length>0 && usesDuct(assignedPath) && inside(assignedPath) &&
+clearWirePath(assignedPath.slice(1,-1),routingObstacles());
+`,context),'an explicitly chosen duct must actually carry the wire');
+assert(vm.runInContext(`
+project.nodes=project.nodes.filter(n=>n.id!=='BLOCK');
+for (const node of project.nodes) delete node.parentId;
+const freePath=routeConnection(assigned,[],routingObstacles());
+freePath.length>0 && usesDuct(freePath) && enclosureRoutingDucts(null).length===1;
+`,context),'standalone ducts must work outside enclosures');
+assert(vm.runInContext(`
+const beforeDuctPath=routeConnection(assigned,[],routingObstacles());
+project.nodes.find(n=>n.id==='DUCT').y+=50;
+const movedDuctPath=routeConnection(assigned,[],routingObstacles());
+movedDuctPath.length>0 && JSON.stringify(movedDuctPath)!==JSON.stringify(beforeDuctPath) &&
+wireSegments(movedDuctPath).some(({a,b})=>a[1]===b[1]&&a[1]>=180&&a[1]<=220&&Math.abs(a[0]-b[0])>100);
+`,context),'the assigned route must follow a moved duct');
+console.log('OK explicit duct assignment, free ducts and following moved ducts');

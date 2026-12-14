@@ -1,0 +1,115 @@
+#enclosurePanel {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  width: 100%;
+  font-size: 11px;
+}
+#enclosurePanel[hidden] {
+  display: none;
+}
+#enclosurePanel h3 {
+  font-size: 12px;
+  margin: 3px 0 10px;
+}
+#enclosurePanel label {
+  display: block;
+  color: #bacbc0;
+  margin: 8px 0;
+}
+#enclosurePanel input,
+#enclosurePanel select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  background: #12191b;
+  color: #dce7dd;
+  border: 1px solid #434e48;
+  border-radius: 4px;
+  padding: 7px 5px;
+  margin-top: 5px;
+  font: 11px var(--mono);
+}
+#enclosurePanel .dimensionGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 9px;
+}
+#enclosurePanel .layoutAction {
+  display: block;
+  width: 100%;
+  margin: 7px 0;
+  padding: 8px;
+  font-size: 11px;
+  grid-column: 1/-1;
+}
+.layoutHint {
+  color: #a9bdb0;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.node > img {
+  object-fit: contain;
+}
+.node.enclosure {
+  cursor: default;
+}
+.nodeAnnotation .tag.railDragHandle {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.nodeAnnotation .tag.railDragHandle:active { cursor: grabbing; }
+.enclosure .enclosureMove {
+  position: absolute;
+  left: 14px;
+  top: 4px;
+  border: 0;
+  border-radius: 3px;
+  background: #233532dd;
+  color: #d8e7d3;
+  font: 10px var(--mono);
+  padding: 4px 8px;
+  cursor: move;
+  z-index: 2;
+}
+.node.enclosure.selected {
+  outline: 2px solid #a9d987;
+  outline-offset: 3px;
+}
+.nodeAnnotation .layoutSize {
+  color: #d2dfbd;
+  font: 10px var(--mono);
+  display: block;
+  background: #1c2828e8;
+  border: 1px solid #425147;
+  padding: 3px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.nodeAnnotation.physical .tag {
+  font-size: 9px;
+  gap: 4px;
+  padding: 3px 5px;
+  max-width: var(--label-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-sizing: border-box;
+}
+.nodeAnnotation.physical .ref {
+  flex-shrink: 0;
+  font-size: 9px;
+}
+.nodeAnnotation.physical .layoutSize {
+  display: none;
+}
+.layerRow.nested {
+  margin-left: 13px;
+  border-left: 1px solid #52634d;
+}
+.layerRow .layerSelect {
+  min-width: 0;
+}
+.layerRow .layerSelect img {
+  flex-shrink: 0;
+}

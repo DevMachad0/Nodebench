@@ -7,10 +7,14 @@ for (const file of [
   "services/board-drawing.js",
   "services/panel-drawing.js",
   "services/enclosure-drawing.js",
+  "services/power-supply-drawing.js",
   "services/component-dimensions.js",
   "components/controllers/arduino-uno.js",
   "components/controllers/arduino-mega-2560.js",
   "components/switchgear/single-pole-breaker.js",
+  "components/switchgear/three-pole-breaker.js",
+  "components/switchgear/three-phase-contactor.js",
+  "components/power/din-supply-12v.js",
   "components/enclosures/small-enclosure.js",
   "components/enclosures/medium-enclosure.js",
   "components/enclosures/panel-enclosure.js",
@@ -21,7 +25,7 @@ for (const file of [
   "services/wire-routing.js",
 ]) {
   vm.runInContext(
-    fs.readFileSync(path.join(__dirname, "..", file), "utf8"),
+    fs.readFileSync(path.join(__dirname, "..", "src", file), "utf8"),
     context,
   );
 }
@@ -128,11 +132,15 @@ check(
 const collision={id:'Q2',key:'breaker-1p',x:100,y:117,parentId:'BX1'};
 project.nodes.push(collision);
 const old=[collision.x,collision.y,collision.rotation];
-!snapToRail(collision,'TR1') && collision.x===old[0] && collision.y===old[1] &&
+!snapToRail(collision) && collision.x===old[0] && collision.y===old[1] &&
 collision.rotation===old[2] && !collision.railId;
 `,
-  "Rail snapping rejects overlap and restores the previous pose",
+  "Proximity snapping rejects overlap and restores the previous pose",
 );
+check(`
+snapToRail(collision,'TR1') && collision.railId==='TR1' &&
+!rectanglesOverlap(bounds(breaker),bounds(collision),1.99) && railSupportsPart(collision,rail);
+`, "Explicit assignment finds the nearest free slot instead of rejecting an occupied position");
 check(
   `
 const plain={id:'U3',key:'uno',x:200,y:120,parentId:'BX1'};
@@ -232,12 +240,30 @@ const contained={id:'F1',key:'fixture',x:80,y:80,parentId:'BX1',sizeScale:.1};
 project.nodes=[box,contained];
 const physicalObstacles=routingObstacles(),fixtureObstacle=physicalObstacles.find(o=>o.id==='F1');
 const access=terminalAccess('F1',0,physicalObstacles),actual=endpoint('F1',0);
-close(fixtureObstacle.width,124) &&
+close(fixtureObstacle.width,108) && close(fixtureObstacle.height,58) &&
 close(access.point[0],actual[0]) && close(access.point[1],actual[1]) &&
 close(access.exit[0],actual[0]) && close(access.exit[1],fixtureObstacle.y);
 `,
-  "Terminal approaches follow the actual contained image and physical clearance ignores the stored free scale",
+  "Terminal approaches and compact routing clearance follow the visible image, ignoring empty mounting padding",
 );
+check(`{
+const panel={id:'BOX',key:'enclosure-panel',x:0,y:0};
+const mount={id:'R',key:'rail-din',x:40,y:170,parentId:'BOX'};
+const contactor={id:'K',key:'contactor-3p',x:60,y:128,parentId:'BOX',railId:'R'};
+const supply={id:'PS',key:'supply-din-12v',x:270,y:79.8,parentId:'BOX',railId:'R'};
+const tripolar={id:'Q',key:'breaker-3p',x:167,y:117,parentId:'BOX'};
+project.nodes=[panel,mount,contactor,supply,tripolar];
+const supplyX=supply.x,contactorX=contactor.x;
+if (!snapToRail(tripolar,'R') || !close(tripolar.x,163) || tripolar.railId!=='R' ||
+    !railSupportsPart(tripolar,mount) || !close(supply.x,supplyX) || !close(contactor.x,contactorX)) false;
+else {
+  const pose=JSON.stringify(tripolar);
+  const shortRail={id:'SHORT',key:'rail-din',x:400,y:170,parentId:'BOX',layout:{width:20,height:35,depth:7.5}};
+  project.nodes.push(shortRail);
+  const rejected=!snapToRail(tripolar,'SHORT');
+  rejected && JSON.stringify(tripolar)===pose;
+}
+}`, "A tripolar breaker finds the gap between contactor and supply; a failed reassignment preserves its pose and mounting");
 console.log(
   "OK free/physical size, undistorted pin placement, fit rejection, packing, DIN mounting, hierarchy visibility and malformed layout validation",
 );

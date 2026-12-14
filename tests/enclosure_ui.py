@@ -1,14 +1,15 @@
 ﻿"""Interactive enclosure regression: python tests/enclosure_ui.py (Playwright/Edge)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from app_server import running_app
 import tempfile,json
 ROOT=Path(__file__).resolve().parents[1]
-with sync_playwright() as p:
+with running_app() as base_url, sync_playwright() as p:
  browser=p.chromium.launch(channel='msedge')
  page=browser.new_page(viewport={'width':1700,'height':1100},accept_downloads=True)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
- page.goto((ROOT/'index.html').as_uri())
- page.wait_for_function("document.querySelectorAll('.card').length===43")
+ page.goto(base_url)
+ page.wait_for_function("document.querySelectorAll('.card').length===46")
  page.evaluate("project={schemaVersion:2,name:'Painel de montagem',nodes:[],wires:[]};save()")
  page.locator('#search').fill('Caixa para painel')
  page.locator('.card').click()
@@ -82,7 +83,7 @@ with sync_playwright() as p:
  page.locator('#file').set_input_files(output)
  page.wait_for_function('project.nodes.length===5')
  assert page.evaluate('valid(project)')
- page.locator('#file').set_input_files(ROOT/'examples'/'organized-panel.json')
+ page.locator('#file').set_input_files(ROOT/'src'/'examples'/'organized-panel.json')
  page.wait_for_function('project.nodes.length===8')
  assert page.evaluate('valid(project) && project.wires.length===4')
  assert page.locator('#routingStatus').is_hidden()

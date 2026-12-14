@@ -9,7 +9,7 @@ for (const file of [
   'components/connectors/common-busbar.js', 'components/connectors/three-phase-distributor.js',
   'components/modules/lm2596-buck.js', 'components/passives/rotary-potentiometer.js',
   'components/passives/trimpot.js',
-]) vm.runInContext(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),context);
+]) vm.runInContext(fs.readFileSync(path.join(__dirname,'..','src',file),'utf8'),context);
 assert(vm.runInContext(`
 const joins = (key,a,b) => parts[key].connections.some(group=>group.includes(a)&&group.includes(b));
 joins('terminal-pcb-2p',0,2) && joins('terminal-pcb-2p',1,3) && !joins('terminal-pcb-2p',0,1) &&

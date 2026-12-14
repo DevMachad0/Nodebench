@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nodebench · Editor de circuitos</title>
+    <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/responsive.css" />
+    <link rel="stylesheet" href="styles/enclosures.css" />
+    <link rel="stylesheet" href="styles/session.css" />
+    <link rel="stylesheet" href="styles/workspace.css" />
+  </head>
+  <body>
+    <header>
+      <button class="rail-toggle-btn" id="railToggle" type="button" title="Alternar menu lateral" aria-label="Alternar menu lateral" hidden>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
+      <a class="brand brandlink" id="brandLink" href="#overview" title="Ir para Visão geral">
+        <img src="assets/brand/nodebench.svg" alt="" />
+        Nodebench
+      </a>
+      <span class="divider"></span>
+      <span class="appname" id="editorAppName">Editor de circuitos</span>
+      <div class="right">
+        <span id="saved" data-editor-only>
+          <i></i>
+          Sincronizando...
+        </span>
+        <button id="cloudSave" data-editor-only title="Salvar no banco (Ctrl+S)" hidden>Salvar</button>
+        <button id="open" data-editor-only title="Importar arquivo JSON">
+          <img class="icon" src="assets/icons/folder.svg" alt="" />
+          Importar
+        </button>
+        <button class="primary" id="export" data-editor-only>
+          <img class="icon" src="assets/icons/download.svg" alt="" />
+          Exportar
+        </button>
+        <button class="primary" id="wsNewProjectTop" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Novo projeto
+        </button>
+        <button class="primary" id="wsNewUserTop" type="button" hidden>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Novo usuário
+        </button>
+        <span class="divider" id="sessionDivider" hidden></span>
+        <span id="userChip" hidden></span>
+        <button id="logout" class="ghostbtn" title="Sair da conta" hidden>Sair</button>
+      </div>
+    </header>
+    <main>
+      <button id="panelBackdrop" aria-label="Fechar painel" hidden></button>
+      <button id="railBackdrop" class="rail-backdrop" aria-label="Fechar menu" hidden></button>
+
+      <nav id="appRail" class="app-rail" aria-label="Menu do sistema" hidden>
+        <div class="rail-cta">
+          <button class="rail-primary" id="railNewProject" type="button" title="Novo projeto">
+            <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span class="rail-text">Novo projeto</span>
+          </button>
+        </div>
+
+        <div class="rail-nav">
+          <div class="rail-group">
+            <span class="rail-label">WORKSPACE</span>
+            <button class="rail-item" data-view="overview" type="button" title="Visão geral">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              <span class="rail-text">Visão geral</span>
+            </button>
+            <button class="rail-item" data-view="projects" type="button" title="Projetos">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <span class="rail-text">Projetos</span>
+              <span class="rail-badge" id="railProjectsCount" hidden>0</span>
+            </button>
+            <button class="rail-item" data-view="editor" type="button" title="Editor de circuitos">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+              <span class="rail-text">Bancada</span>
+              <span class="rail-live-dot" id="railEditorDot" hidden></span>
+            </button>
+          </div>
+
+          <div class="rail-group" data-admin hidden>
+            <span class="rail-label">ADMINISTRAÇÃO</span>
+            <button class="rail-item" data-view="users" type="button" title="Usuários">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="rail-text">Usuários</span>
+              <span class="rail-badge" id="railUsersCount" hidden>0</span>
+            </button>
+          </div>
+
+          <div class="rail-group">
+            <span class="rail-label">CONTA</span>
+            <button class="rail-item" data-view="account" type="button" title="Minha conta">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="rail-text">Minha conta</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rail-foot" id="railUserCard"></div>
+      </nav>
+      <aside>
+        <div class="asidehead">
+          <span class="eyebrow">BIBLIOTECA</span>
+          <h2>
+            Componentes
+            <small id="total"></small>
+          </h2>
+          <label class="search">
+            <img class="icon" src="assets/icons/search.svg" alt="" />
+            <input
+              id="search"
+              placeholder="Buscar componente..."
+              aria-label="Buscar componente"
+            />
+            <kbd>/</kbd>
+          </label>
+        </div>
+        <div id="catalog"></div>
+        <div class="asidefoot">
+          <img class="icon" src="assets/icons/plus.svg" alt="" />
+          Clique ou arraste para adicionar
+        </div>
+      </aside>
+      <section class="work">
+        <div class="project">
+          <button id="lib" title="Biblioteca">
+            <img class="icon" src="assets/icons/library.svg" alt="" />
+          </button>
+          <div>
+            <div class="eyebrow">
+              <span class="greenline"></span>
+              <span id="projectOrigin">PROJETO</span>
+            </div>
+            <div class="title">
+              <h1 id="name"></h1>
+              <button id="rename" title="Renomear projeto">
+                <img class="icon" src="assets/icons/edit.svg" alt="" />
+              </button>
+            </div>
+          </div>
+          <div class="projectactions">
+            <button
+              id="projectDetailsBtn"
+              class="details-pill"
+              title="Informações e detalhes do projeto"
+              aria-label="Detalhes do projeto"
+              hidden
+            >
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              <span class="details-label">Detalhes</span>
+            </button>
+            <button
+              id="toggleLayers"
+              aria-controls="layers"
+              title="Camadas"
+              aria-label="Camadas"
+            >
+              <img class="icon" src="assets/icons/layers.svg" alt="" />
+            </button>
+            <button id="new" title="Novo projeto" aria-label="Novo projeto">
+              <img class="icon" src="assets/icons/plus.svg" alt="" />
+            </button>
+            <span class="divider"></span>
+            <button id="undo" title="Desfazer (Ctrl+Z)">
+              <img class="icon" src="assets/icons/undo.svg" alt="" />
+            </button>
+            <button id="redo" title="Refazer (Ctrl+Y)">
+              <img class="icon" src="assets/icons/redo.svg" alt="" />
+            </button>
+            <span class="divider"></span>
+            <button id="help" title="Ajuda e atalhos">
+              <img class="icon" src="assets/icons/help.svg" alt="" />
+            </button>
+          </div>
+        </div>
+        <div id="projectReview" role="status" hidden>
+          <span></span><button id="acknowledgeReview">Revisão concluída</button>
+        </div>
+        <div class="studio">
+          <div id="canvas">
+            <div class="canvashead">
+              <span class="viewtag">
+                <i></i>
+                VISTA DE MONTAGEM
+              </span>
+              <button id="grid" title="Alternar grade">
+                <img class="icon" src="assets/icons/grid.svg" alt="" />
+              </button>
+            </div>
+            <div id="world">
+              <div id="nodes"></div>
+              <div id="annotations"></div>
+              <svg id="wires"></svg>
+            </div>
+            <div id="canvasLoader" class="canvas-loader" role="status" aria-live="polite">
+              <div class="spinner"></div>
+              <span id="canvasLoaderText">Carregando projeto...</span>
+            </div>
+            <div id="marquee" hidden></div>
+            <div id="routingStatus" role="status" hidden></div>
+            <div id="tip"></div>
+            <div id="notice" role="status"></div>
+            <div class="dock">
+              <button id="select" title="Selecionar (V)">
+                <img class="icon" src="assets/icons/cursor.svg" alt="" />
+              </button>
+              <button
+                id="all"
+                title="Selecionar tudo (Ctrl+A)"
+                aria-label="Selecionar tudo"
+              >
+                <img class="icon" src="assets/icons/all.svg" alt="" />
+              </button>
+              <button id="pan" title="Mover bancada (H)">
+                <img class="icon" src="assets/icons/hand.svg" alt="" />
+              </button>
+              <button id="wire" title="Conectar pinos (W)">
+                <img class="icon" src="assets/icons/wire.svg" alt="" />
+              </button>
+              <span class="divider"></span>
+              <button id="out" title="Diminuir zoom">
+                <img class="icon" src="assets/icons/minus.svg" alt="" />
+              </button>
+              <span id="zoom"></span>
+              <button id="in" title="Aumentar zoom">
+                <img class="icon" src="assets/icons/plus.svg" alt="" />
+              </button>
+              <span class="divider"></span>
+              <button id="fit" title="Enquadrar circuito (F)">
+                <img class="icon" src="assets/icons/fit.svg" alt="" />
+              </button>
+            </div>
+          </div>
+          <section id="layers" aria-label="Camadas do projeto">
+            <div class="layerHead">
+              <h2>Camadas</h2>
+              <button id="closeLayers" title="Recolher camadas">×</button>
+            </div>
+            <label class="layerNamesToggle"><input type="checkbox" id="showComponentNames" checked /> Mostrar nomes na montagem</label>
+            <label class="filterLabel">Filtrar fios por cor</label>
+            <div class="filterBar">
+              <button id="prevColor" aria-label="Cores anteriores">‹</button>
+              <div id="swatches"></div>
+              <button id="nextColor" aria-label="Próximas cores">›</button>
+            </div>
+            <div id="layerList"></div>
+            <div id="selection" hidden>
+              <span id="selectedName"></span>
+              <button id="renamePart" title="Nomear componente (F2)">
+                Nomear
+              </button>
+              <button id="rotate" title="Definir ângulo (R)">Girar ↻</button>
+              <button id="duplicate">Duplicar</button>
+              <button id="pinout">Pinagem e referência</button>
+              <button id="editValues">Valores</button>
+              <label id="colorField">
+                Cor do fio
+                <input type="color" id="recolor" />
+              </label>
+              <label id="wireDuctField" hidden>Canaleta
+                <select id="wireDuct" aria-label="Passar fio na canaleta"><option value="">Passar na canaleta…</option></select>
+              </label>
+              <p id="wireEditHint" hidden>Arraste a linha para ajustar. Esc cancela.</p>
+              <button id="resetWireRoute" hidden>Trajeto automático</button>
+              <button id="raise" title="Avançar na pilha">Subir</button>
+              <button id="lower" title="Recuar na pilha">Descer</button>
+              <button id="delete">Excluir</button>
+              <label id="scaleField"
+                >Tamanho
+                <span
+                  ><button
+                    type="button"
+                    id="shrinkPart"
+                    aria-label="Diminuir componente"
+                  >
+                    −</button
+                  ><input
+                    id="partScale"
+                    type="number"
+                    min="10"
+                    max="300"
+                    step="5"
+                    aria-label="Tamanho em porcentagem"
+                  /><span>%</span
+                  ><button
+                    type="button"
+                    id="growPart"
+                    aria-label="Aumentar componente"
+                  >
+                    +
+                  </button></span
+                ></label
+              >
+              <div id="passivePanel" hidden></div>
+              <div id="boardPanel" hidden></div>
+              <div id="enclosurePanel" hidden></div>
+            </div>
+          </section>
+        </div>
+        <footer>
+          <span>
+            <i></i>
+            Bancada ativa
+          </span>
+          <span id="counts"></span>
+          <span class="version">
+            Nodebench
+            <em>/</em>
+            v1.0
+          </span>
+        </footer>
+      </section>
+
+      <!-- Workspace unificado (Visão geral, Projetos, Usuários, Minha conta) -->
+      <section id="workspaceView" class="workspace-view" hidden>
+        <div class="ws-inner">
+          <div class="ws-head">
+            <div>
+              <span class="eyebrow"><span class="greenline"></span> <span id="wsEyebrow">PAINEL</span></span>
+              <h1 id="wsTitle">Visão geral</h1>
+              <p id="wsSubtitle" class="ws-sub">Resumo dos projetos e atividades no banco de dados</p>
+            </div>
+          </div>
+
+          <div class="ws-panel" data-ws-panel="overview">
+            <div class="ws-stats" id="wsStatCards"></div>
+            <div class="ws-section-head">
+              <div>
+                <h2>Projetos recentes</h2>
+                <p class="ws-muted">Clique em um projeto para ver os detalhes ou abrir direto na bancada</p>
+              </div>
+              <button class="ws-btn small" id="wsSeeAllProjects" type="button">Ver todos</button>
+            </div>
+            <div class="ws-tablewrap"><table class="ws-list" id="wsRecentTable"></table></div>
+          </div>
+
+          <div class="ws-panel" data-ws-panel="projects" hidden>
+            <div class="ws-filterbar">
+              <label class="ws-searchbox">
+                <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="wsProjectSearch" placeholder="Buscar projeto pelo nome..." aria-label="Buscar projeto" />
+              </label>
+              <div class="ws-segmented" id="wsProjectScopeGroup" data-admin hidden role="group" aria-label="Escopo dos projetos">
+                <button type="button" data-scope="mine" class="active">Meus projetos</button>
+                <button type="button" data-scope="all">Todos do sistema</button>
+              </div>
+              <select id="wsProjectSort" aria-label="Ordenar">
+                <option value="updated">Mais recentes</option>
+                <option value="created">Data de criação</option>
+                <option value="name">Ordem alfabética</option>
+              </select>
+            </div>
+            <div class="ws-tablewrap"><table class="ws-list" id="wsProjectTable"></table></div>
+            <div class="ws-pager" id="wsProjectPager"></div>
+          </div>
+
+          <div class="ws-panel" data-ws-panel="users" hidden>
+            <div class="ws-filterbar">
+              <label class="ws-searchbox">
+                <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="wsUserSearch" placeholder="Buscar por nome ou e-mail..." aria-label="Buscar usuário" />
+              </label>
+              <select id="wsUserRole" aria-label="Tipo">
+                <option value="">Todos os tipos</option>
+                <option value="admin">Administradores</option>
+                <option value="aluno">Alunos</option>
+              </select>
+              <select id="wsUserStatus" aria-label="Situação">
+                <option value="">Todas as situações</option>
+                <option value="active">Ativos</option>
+                <option value="inactive">Desativados</option>
+                <option value="pending">Senha provisória</option>
+              </select>
+            </div>
+            <div class="ws-tablewrap"><table class="ws-list" id="wsUserTable"></table></div>
+            <div class="ws-pager" id="wsUserPager"></div>
+          </div>
+
+          <div class="ws-panel" data-ws-panel="account" hidden>
+            <div class="ws-account-grid">
+              <div class="ws-box">
+                <div class="ws-box-head">
+                  <span class="eyebrow">PERFIL</span>
+                  <h2>Dados da conta</h2>
+                </div>
+                <div id="wsAccountInfo" class="ws-profile-summary"></div>
+              </div>
+              <div class="ws-box">
+                <div class="ws-box-head">
+                  <span class="eyebrow">SEGURANÇA</span>
+                  <h2>Alterar senha</h2>
+                </div>
+                <form id="wsAccountPassword" class="ws-formgrid">
+                  <label>Senha atual <input type="password" name="currentPassword" autocomplete="current-password" required /></label>
+                  <label>Nova senha <input type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="128" required /></label>
+                  <label>Confirmar nova senha <input type="password" name="confirmPassword" autocomplete="new-password" required /></label>
+                  <div class="ws-hintbox">Mínimo de 8 caracteres, com letras e números.</div>
+                  <p class="ws-error" role="alert"></p>
+                  <button class="ws-btn primary" type="submit">Salvar nova senha</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Painel deslizante animado de detalhes / edição do projeto -->
+      <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+      <div id="projectDrawer" class="project-drawer" aria-hidden="true" role="dialog" aria-label="Detalhes do projeto">
+        <div class="drawer-head">
+          <div>
+            <span class="eyebrow"><span class="greenline"></span> DETALHES DO PROJETO</span>
+            <h2 id="drawerTitle">Projeto</h2>
+          </div>
+          <button id="drawerClose" class="drawer-close" type="button" aria-label="Fechar painel">×</button>
+        </div>
+        <div id="drawerBody" class="drawer-body"></div>
+        <div id="drawerFoot" class="drawer-foot"></div>
+      </div>
+    </main>
+    <dialog id="modal">
+      <form method="dialog">
+        <button class="close" aria-label="Fechar">×</button>
+      </form>
+      <div id="dialogbody"></div>
+    </dialog>
+    <input id="file" type="file" accept=".json" hidden />
+    <script src="services/board-drawing.js"></script>
+    <script src="services/component-values.js"></script>
+    <script src="services/connections.js"></script>
+    <script src="services/board-configuration.js"></script>
+    <script src="components/controllers/arduino-uno.js"></script>
+    <script src="components/controllers/arduino-mega-2560.js"></script>
+    <script src="components/controllers/mega-wifi-r3.js"></script>
+    <script src="components/controllers/esp32-devkitc.js"></script>
+    <script src="components/sensors/hc-sr04.js"></script>
+    <script src="components/sensors/dht11.js"></script>
+    <script src="components/sensors/ir-obstacle.js"></script>
+    <script src="components/sensors/zmpt101b.js"></script>
+    <script src="components/sensors/pressure-pipe.js"></script>
+    <script src="components/sensors/ntc-probe.js"></script>
+    <script src="components/sensors/ds18b20-probe.js"></script>
+    <script src="components/passives/resistor.js"></script>
+    <script src="components/passives/rotary-potentiometer.js"></script>
+    <script src="components/passives/trimpot.js"></script>
+    <script src="components/passives/ceramic-capacitor.js"></script>
+    <script src="components/passives/electrolytic-capacitor.js"></script>
+    <script src="components/modules/single-channel-relay.js"></script>
+    <script src="components/modules/four-channel-relay.js"></script>
+    <script src="components/modules/mb102-power-supply.js"></script>
+    <script src="components/modules/lm2596-buck.js"></script>
+    <script src="services/power-supply-drawing.js"></script>
+    <script src="components/power/tp4056-charger.js"></script>
+    <script src="components/power/li-ion-1s-battery.js"></script>
+    <script src="components/power/li-ion-3s-battery.js"></script>
+    <script src="components/power/lead-acid-12v-battery.js"></script>
+    <script src="components/power/arduino-9v-battery.js"></script>
+    <script src="components/power/din-supply-12v.js"></script>
+    <script src="components/power/din-supply-24v.js"></script>
+    <script src="components/power/enclosed-supply-12v.js"></script>
+    <script src="components/power/enclosed-supply-24v.js"></script>
+    <script src="services/enclosure-drawing.js"></script>
+    <script src="components/enclosures/small-enclosure.js"></script>
+    <script src="components/enclosures/medium-enclosure.js"></script>
+    <script src="components/enclosures/panel-enclosure.js"></script>
+    <script src="components/enclosures/din-rail.js"></script>
+    <script src="components/enclosures/wiring-duct.js"></script>
+    <script src="components/prototyping/breadboard.js"></script>
+    <script src="services/panel-drawing.js"></script>
+    <script src="components/switchgear/single-phase-contactor.js"></script>
+    <script src="components/switchgear/three-phase-contactor.js"></script>
+    <script src="components/switchgear/single-pole-breaker.js"></script>
+    <script src="components/switchgear/three-pole-breaker.js"></script>
+    <script src="components/inputs/external-inputs.js"></script>
+    <script src="components/connectors/pcb-terminal-2p.js"></script>
+    <script src="components/connectors/din-terminal.js"></script>
+    <script src="components/connectors/common-busbar.js"></script>
+    <script src="components/connectors/three-phase-distributor.js"></script>
+    <script src="editor/dom.js"></script>
+    <script src="services/project-migration.js"></script>
+    <script src="services/component-dimensions.js"></script>
+    <script src="services/enclosure-layout.js"></script>
+    <script src="services/project.js"></script>
+    <script src="services/geometry.js"></script>
+    <script src="editor/panels/library.js"></script>
+    <script src="editor/panels/component-properties.js"></script>
+    <script src="editor/panels/enclosure-properties.js"></script>
+    <script src="editor/panels/board-configuration.js"></script>
+    <script src="editor/panels/passive-values.js"></script>
+    <script src="editor/panels/pinout.js"></script>
+    <script src="editor/tools/rotation.js"></script>
+    <script src="services/wire-routing.js"></script>
+    <script src="editor/tools/wiring.js"></script>
+    <script src="editor/tools/selection.js"></script>
+    <script src="editor/canvas/workbench.js"></script>
+    <script src="editor/commands.js"></script>
+    <script src="editor/panels/layers.js"></script>
+    <script src="editor/shortcuts.js"></script>
+    <script src="editor/layout.js"></script>
+    <script src="editor/main.js"></script>
+    <script src="services/api-client.js"></script>
+    <script src="editor/cloud-projects.js"></script>
+    <script src="editor/workspace.js"></script>
+  </body>
+</html>

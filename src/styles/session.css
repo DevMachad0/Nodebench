@@ -1,0 +1,130 @@
+/* Controles de sessão e sincronização com o banco no cabeçalho do editor. */
+header [hidden] {
+  display: none !important;
+}
+.brandlink {
+  color: inherit;
+  text-decoration: none;
+}
+.navpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid #30373a;
+  background: #1f2427;
+  color: #dbe3e0;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.15s, border-color 0.15s;
+}
+.navpill:hover {
+  background: #282f33;
+  border-color: #454f54;
+}
+.navpill .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--green);
+}
+#saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #1d2326;
+  border: 1px solid #2b3337;
+  font-size: 12px;
+  color: #aeb8b5;
+  margin-right: 4px;
+}
+#saved i {
+  margin-right: 0;
+}
+#saved.dirty i {
+  background: #f0cf7a;
+}
+#saved.failed i {
+  background: #ff9d90;
+}
+#userChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #d3dcd9;
+  padding: 4px 10px 4px 5px;
+  border-radius: 999px;
+  background: #1d2225;
+  border: 1px solid #2c3337;
+}
+#userChip .miniavatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #2a3a20;
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+#userChip b {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.right .ghostbtn {
+  border-color: transparent;
+  color: var(--muted);
+  padding: 8px 10px;
+}
+.right .ghostbtn:hover {
+  color: #ecf0ee;
+  background: #262c30;
+}
+@media (max-width: 1120px) {
+  #userChip,
+  #sessionDivider {
+    display: none !important;
+  }
+}
+
+/* Loading do canvas enquanto busca/cria o projeto no banco */
+#canvasLoader[hidden] {
+  display: none !important;
+}
+.canvas-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #101315eb;
+  backdrop-filter: blur(4px);
+  color: #cdd6d3;
+  font-size: 13px;
+  font-weight: 500;
+}
+.canvas-loader .spinner {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 2.5px solid #2b3337;
+  border-top-color: var(--green);
+  animation: nb-spin 0.75s linear infinite;
+}
+@keyframes nb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
