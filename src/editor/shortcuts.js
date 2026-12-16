@@ -1,6 +1,7 @@
 document.onkeydown = (e) => {
   if (
     e.target.matches("input,select,textarea") ||
+    e.target.isContentEditable ||
     $("modal").open ||
     document.body.classList.contains("mode-workspace") ||
     $("projectDrawer")?.classList.contains("open")

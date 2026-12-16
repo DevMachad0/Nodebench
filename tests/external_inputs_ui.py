@@ -11,7 +11,7 @@ with running_app() as base_url, sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("document.querySelectorAll('.card').length===46")
+    page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     headings=page.locator('.group h3').all_inner_texts()
     inputs=next(i for i,title in enumerate(headings) if title.startswith('ENTRADAS'))
     assert inputs>0 and headings[inputs-1].startswith('COMANDO E PROTEÇÃO')

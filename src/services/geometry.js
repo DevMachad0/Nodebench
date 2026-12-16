@@ -1,4 +1,5 @@
 function size(n) {
+  if (parts[n.key].annotation) return projectLabelSize(n);
   if (typeof usesPhysicalScale === "function" && usesPhysicalScale(n)) {
     const d = physicalDimensions(n);
     return [d.width * layoutPixelsPerMm, d.height * layoutPixelsPerMm];

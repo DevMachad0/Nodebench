@@ -8,12 +8,22 @@ ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_COUNTS = {"uno":44,"mega":98,"esp":38,"hc":4,"dht":3,"relay":6,"relay4":20,"power":24,"bread":400,"zmpt101b":6,"contactor-2p":6,"contactor-3p":12,"breaker-1p":2,"breaker-3p":6,"pressure-pipe":3,"ntc-probe":2,"ds18b20-probe":3,"resistor":2,"capacitor-ceramic":2,"capacitor-electrolytic":2,"ir-obstacle":3,"buck-lm2596":4,"terminal-pcb-2p":4,"terminal-din":2,"busbar-common":8,"distribution-3p":12,"potentiometer":3,"trimpot":3,"mega-wifi":106}
 
 EXPECTED_COUNTS.update({
+    "ethernet-enc28j60": 10,
+    "usb-host-ch376a": 19,
+    "keypad-4x4": 8, "keypad-3x4": 7, "fingerprint-fpm10a": 6,
+    "led-traffic-light": 4, "buzzer-active-module": 3, "microphone-ky038": 4, "camera-spi-ir": 10,
+    "bluetooth-hc05": 6,
+    "door-magnetic-contact": 2,
+    "infrared-analog": 3, "infrared-digital": 3,
+    "lcd-16x2-i2c": 4, "lcd-20x4-i2c": 4, "lcd-128x64-st7920": 20, "oled-128x64-i2c": 4,
     "input-phase": 1, "input-neutral": 1, "input-dc": 2,
     "charger-tp4056": 4, "battery-li-ion-1s": 2, "battery-li-ion-3s": 2,
     "battery-sla-12v": 2, "battery-9v-arduino": 2,
     "supply-din-12v": 7, "supply-din-24v": 7,
     "supply-metal-12v": 7, "supply-metal-24v": 7,
     "enclosure-small": 0, "enclosure-medium": 0, "enclosure-panel": 0,
+    "enclosure-large": 0, "enclosure-xl": 0, "enclosure-industrial": 0, "enclosure-cabinet": 0,
+    "rail-din-500": 0, "rail-din-1000": 0, "wiring-duct-50": 0, "wiring-duct-80": 0,
     "rail-din": 0, "wiring-duct": 0,
 })
 
@@ -23,9 +33,9 @@ with running_app() as base_url, sync_playwright() as playwright:
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("typeof project !== 'undefined' && document.querySelectorAll('.card').length === 46")
+    page.wait_for_function("typeof project !== 'undefined' && typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     page.wait_for_timeout(150)
-    catalog = page.evaluate("Object.keys(models).filter(key => !models[key].legacy)")
+    catalog = page.evaluate("Object.keys(models).filter(key => !models[key].legacy&&!models[key].internal)")
     count = 0
     for key in catalog:
         page.evaluate("""key => {

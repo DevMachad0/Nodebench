@@ -83,7 +83,7 @@ function selectForDrag(e, n) {
       items.push({ node, el: elements.get(node.id), x: node.x, y: node.y });
   }
   drag = { items, x: e.clientX, y: e.clientY };
-  cv.setPointerCapture(e.pointerId);
+  (parts[n.key].annotation ? e.currentTarget : cv).setPointerCapture(e.pointerId);
 }
 let copied = null;
 function copyNodes() {

@@ -11,7 +11,7 @@ with running_app() as base_url, sync_playwright() as p:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("document.querySelectorAll('.card').length === 46")
+    page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     page.evaluate("""project=structuredClone(demo);project.wires=[project.wires[0]];
         project.nodes=project.nodes.filter(n=>n.id!=='B1');
         project.nodes.push({id:'CD1',key:'wiring-duct',x:100,y:390,layout:{width:290,height:25,depth:25}});

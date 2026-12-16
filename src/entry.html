@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Nodebench</title>
+    <link rel="stylesheet" href="styles/editor.css" />
+    <link rel="stylesheet" href="styles/auth.css" />
+  </head>
+  <body class="page authpage">
+    <div class="authwrap">
+      <section class="authcard">
+        <div class="authbrand">
+          <img src="assets/brand/nodebench.svg" alt="" />
+          <div><strong>Nodebench</strong></div>
+        </div>
+        <p id="entryStatus" role="status">Verificando sessão...</p>
+        <a id="entryRetry" class="btn" href="" hidden>Tentar novamente</a>
+        <noscript>Ative o JavaScript para acessar o sistema.</noscript>
+      </section>
+    </div>
+    <script src="services/api-client.js"></script>
+    <script src="pages/entry.js"></script>
+  </body>
+</html>

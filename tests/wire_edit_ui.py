@@ -11,7 +11,7 @@ with running_app() as base_url, sync_playwright() as p:
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("document.querySelectorAll('.card').length === 46")
+    page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     page.evaluate("""project = structuredClone(demo); project.wires = [project.wires[0]];
         past=[];future=[];selectWire(0);save();fit();""")
     assert page.locator('.wireHandle').count() > 0

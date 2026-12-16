@@ -10,12 +10,17 @@ function add(k, x, y) {
         enclosureFor(selectedNodes()[0] || {})
       : null;
   let noSpace = false;
+  if (target && ['rail', 'duct'].includes(parts[k].kind)) {
+    addEnclosureAccessory(target, k);
+    return;
+  }
   remember();
   let i = 1;
   const prefix = models[k].prefix;
   while (project.nodes.some((n) => n.id === prefix + i)) i++;
   const n = { key: k, id: prefix + i, x: 0, y: 0 },
     [w, h] = size(n);
+  if (parts[k].annotation) n.label = 'Etiqueta';
   n.x = (x ?? cv.clientWidth / 2) / scale - tx / scale - w / 2;
   n.y = (y ?? cv.clientHeight / 2) / scale - ty / scale - h / 2;
   if (x === undefined && y === undefined) placeWithoutOverlap(n);
@@ -37,6 +42,9 @@ function add(k, x, y) {
             height: 0,
           }),
       );
+    if (box && ['rail', 'duct'].includes(parts[k].kind)) {
+      n.layout = { ...parts[k].layoutDefaults, width: Math.max(20, parts[box.key].interiorFor(layoutDimensions(box)).width - 12) };
+    }
     if (box && !assignEnclosure(n, box, true)) noSpace = true;
     if (n.parentId) snapToRail(n);
   }

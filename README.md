@@ -59,7 +59,7 @@ Senhas são armazenadas com `scrypt`; a sessão usa cookie `HttpOnly` com `SameS
 
 ## Recursos
 
-- Biblioteca com busca e 46 componentes, incluindo entradas externas, peças elétricas e elementos de montagem.
+- Biblioteca com busca e 71 componentes, incluindo sensores, displays, Bluetooth, USB Host, Ethernet RJ45, teclados, biometria, sinalização, áudio e câmera.
 - Conexões por clique ou arraste entre os terminais dos componentes.
 - Roteamento ortogonal que evita equipamentos e procura separar os percursos dos fios.
 - Seleção de múltiplas peças por arraste ou com **Shift**, movimentação, cópia e duplicação.
@@ -77,16 +77,25 @@ Senhas são armazenadas com `scrypt`; a sessão usa cookie `HttpOnly` com `SameS
 | --- | --- |
 | Entradas | Entrada de fase (L), entrada de neutro (N) e entrada DC externa (+V e 0V) |
 | Microcontroladores | Arduino UNO, Mega 2560, Mega + WiFi R3 e ESP32 DevKitC |
-| Sensores | HC-SR04, DHT11, obstáculos infravermelho, tensão AC ZMPT101B, pressão na tubulação, sonda NTC e DS18B20 |
+| Displays | LCD 16x2 e 20x4 com I2C, LCD gráfico 128x64 ST7920 e OLED 0,96″ SSD1306 I2C |
+| Sensores | HC-SR04, DHT11, contato magnético de porta com dois fios, infravermelhos analógico/digital, FC-51, tensão AC ZMPT101B, pressão na tubulação, sonda NTC e DS18B20 |
 | Passivos | Resistor, capacitor cerâmico, capacitor eletrolítico, potenciômetro rotativo e trimpot |
-| Módulos | Relé de um canal, relé de quatro canais, alimentação MB102 e conversor LM2596 |
+| Módulos | Relés, alimentação MB102, conversor LM2596, Bluetooth HC-05, USB Host CH376A, semáforo de três LEDs, buzzer ativo, microfone KY-038, câmera SPI/IR, teclados 4x4 e 3x4 e leitor biométrico FPM10A |
 | Fontes e baterias | TP4056, bateria Li-ion 1S, pack Li-ion 3S, bateria de chumbo de 12 V, bateria de 9 V com adaptador para Arduino e fontes DIN/metálicas de 12 V e 24 V |
 | Prototipagem | Protoboard de 400 contatos |
 | Comando e proteção | Contatores monofásico/trifásico e disjuntores de um/três polos |
 | Distribuição | Borne PCB, borne DIN, barramento comum e distribuidor de três fases |
-| Caixas e montagem | Três tamanhos iniciais de caixa, trilho DIN TS35 e canaleta |
+| Caixas e montagem | Sete tamanhos de caixa, de modelos compactos ao gabinete de 1000 × 1200 × 300 mm; trilhos DIN TS35 de 200, 500 e 1000 mm; canaletas de 25 × 25, 50 × 50 e 80 × 80 mm |
 
 A opção **Pinagem e referência** apresenta os terminais, as conexões internas documentadas e as fontes técnicas da variante representada. Equipamentos e módulos com aparência semelhante podem ter pinagens diferentes. Confira a variante utilizada no projeto físico.
+
+O **sensor magnético de porta** representa o conjunto de duas cápsulas brancas, ímã e dois fios sem polaridade. É um contato seco reed que abre/fecha, sem saída analógica variável. Os infravermelhos têm modelos separados com saída **AOUT** ou **DOUT**. As variantes genéricas e seus envelopes aproximados estão identificados na referência de cada peça.
+
+O **semáforo** tem controle independente para os três LEDs e GND comum. O **buzzer ativo** usa um sinal de acionamento; o **microfone KY-038** expõe AO e DO. A **câmera SPI com infravermelho** representa uma câmera OV2640 NoIR com interface baseada na ArduCAM Mini e um iluminador externo: oito terminais da câmera e dois de alimentação do iluminador. A ligação a Arduino/ESP usa SPI e I2C; não é uma câmera CSI. Esses módulos são representações para montagem, sem som, captura de áudio/vídeo ou transmissão de rádio no editor.
+
+Os **teclados matriciais 4x4 e 3x4** têm 16 e 12 teclas, respectivamente, com conectores de oito e sete pinos: quatro linhas R1–R4 e quatro ou três colunas C1–C4/C3. São matrizes passivas, sem VCC/GND ou interface I2C. O **FPM10A** representa um leitor óptico com UART e chicote de seis vias, sendo duas NC; confira a variante no painel de pinagem. A biblioteca não simula digitação nem coleta ou armazena impressões digitais.
+
+Os LCDs **16x2 e 20x4 I2C** incluem o backpack, com conector GND/VCC/SDA/SCL. O **OLED SSD1306 I2C** usa o conector GND/VCC/SCL/SDA. O **ST7920** representa o QC12864B de 20 pinos, com interface serial/paralela e backlight 19=LEDK, 20=LEDA; não é um módulo I2C. A tela é uma ilustração de montagem, sem execução de programas Arduino.
 
 ## Ligações e configurações
 
@@ -109,6 +118,10 @@ O TP4056 representado é a versão básica para uma célula Li-ion/LiPo de **3,7
 ## Caixas, trilhos e canaletas
 
 Adicione uma caixa pela categoria **Caixas e montagem**. Selecione-a para ajustar largura, altura e profundidade em **Montagem e medidas**, adicionar acessórios ou trazer componentes soltos para dentro.
+
+Trilhos e canaletas têm comprimento de corte personalizado: use o campo **Comprimento (mm)** ou arraste a alça na ponta da peça selecionada. Ao adicionar pela biblioteca com uma caixa selecionada, o comprimento se ajusta à largura útil do gabinete. Peças já colocadas têm a ação **Ajustar comprimento à caixa**. A alça respeita os limites da caixa e preserva espaço para os componentes atribuídos ao trilho.
+
+O botão **Adicionar etiqueta**, ao lado da grade, cria um texto livre na montagem. Digite diretamente, use Enter para salvar, Shift+Enter para uma quebra de linha e Escape para cancelar a edição. Arraste para posicionar; um duplo clique ou F2 edita novamente. Etiquetas têm uma seção própria nas camadas e acompanham cópia, histórico, salvamento e exportação do projeto. Quando colocadas em uma caixa, acompanham seu deslocamento.
 
 - Dentro da caixa, os componentes usam uma escala física comum baseada nas medidas em milímetros. O zoom altera a visualização, e o tamanho percentual da peça solta não força seu encaixe na caixa.
 - A inserção considera o espaço disponível e a profundidade. Peças que não couberem permanecem fora ou mantêm sua posição.

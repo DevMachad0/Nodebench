@@ -9,7 +9,7 @@ with running_app() as base_url, sync_playwright() as p:
  page=browser.new_page(viewport={'width':1700,'height':1100},accept_downloads=True)
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(base_url)
- page.wait_for_function("document.querySelectorAll('.card').length===46")
+ page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
  page.evaluate("project={schemaVersion:2,name:'Painel de montagem',nodes:[],wires:[]};save()")
  page.locator('#search').fill('Caixa para painel')
  page.locator('.card').click()

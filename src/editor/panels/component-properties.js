@@ -8,6 +8,7 @@ function renamePart() {
   const nodes = selectedNodes();
   if (nodes.length !== 1) return;
   const node = nodes[0];
+  if (parts[node.key].annotation) { editProjectLabel(node); return; }
   dialog(
     '<h2>Nome do componente</h2><form id="partForm"><input id="partName" aria-label="Nome do componente" maxlength="80"><button class="ok">Salvar nome</button></form>',
   );

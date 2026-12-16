@@ -113,7 +113,7 @@ function layerRow(item, index, isWire) {
     save();
   };
   row.append(select);
-  if (!isWire) {
+  if (!isWire && !parts[item.key].annotation) {
     const names = document.createElement("button");
     names.className = "eye labelVisibility";
     names.textContent = "Aa";
@@ -137,18 +137,20 @@ function drawLayers() {
   const list = $("layerList"),
     offset = list.scrollTop;
   list.replaceChildren();
-  for (const isWire of [true, false]) {
+  for (const group of ['Fios', 'Componentes', 'Etiquetas']) {
+    const isWire = group === 'Fios';
     const items = isWire ? project.wires : project.nodes;
     let rows = items
       .map((item, index) => ({ item, index }))
       .reverse()
       .filter(
         ({ item }) =>
-          !isWire || !filterColor || wireColor(item.c) === filterColor,
+          isWire ? !filterColor || wireColor(item.c) === filterColor
+            : !!parts[item.key].annotation === (group === 'Etiquetas'),
       );
     if (!isWire) {
       const ordered = [];
-      for (const entry of rows.filter(({ item }) => !item.parentId)) {
+      for (const entry of rows.filter(({ item }) => !item.parentId || !rows.some(row => row.item.id === item.parentId))) {
         ordered.push(entry);
         ordered.push(
           ...rows.filter(({ item }) => item.parentId === entry.item.id),
@@ -157,7 +159,7 @@ function drawLayers() {
       rows = ordered;
     }
     const title = document.createElement("h3");
-    title.textContent = (isWire ? "Fios" : "Componentes") + " · " + rows.length;
+    title.textContent = group + " · " + rows.length;
     list.append(title);
     for (const { item, index } of rows)
       list.append(layerRow(item, index, isWire));

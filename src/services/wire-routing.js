@@ -335,6 +335,7 @@ function routingObstacles() {
           ? visibleInLayout(n)
           : !n.hidden) &&
         !(typeof mechanicalKind === "function" && mechanicalKind(n)) &&
+        !parts[n.key].annotation &&
         n.key !== "bread" &&
         n.key !== "bread-legacy",
     )

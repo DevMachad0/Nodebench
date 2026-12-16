@@ -52,6 +52,7 @@ function enclosureFor(node) {
     : undefined;
 }
 function usesPhysicalScale(node) {
+  if (parts[node.key].annotation) return false;
   return !!mechanicalKind(node) || !!enclosureFor(node);
 }
 function visualScale(node) {
@@ -163,6 +164,7 @@ function findEnclosurePosition(node, box) {
     .filter(
       (n) =>
         n.id !== node.id &&
+        !parts[n.key].annotation &&
         n.parentId === box.id &&
         (!mechanicalKind(n) ||
           mechanicalKind(n) === "duct" ||

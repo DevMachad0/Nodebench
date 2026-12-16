@@ -3,7 +3,7 @@ const $ = (id) => document.getElementById(id);
 function nextUrl() {
   const next = new URLSearchParams(location.search).get("next") || "";
   // Só aceita caminhos internos para evitar redirecionamento aberto.
-  return /^\/(?!\/)[^\\]*$/.test(next) && !next.startsWith("/login.html") ? next : "./?view=overview";
+  return /^\/(?!\/)[^\\]*$/.test(next) && !next.startsWith("/login.html") ? next : "/index.html?view=overview";
 }
 
 function show(step) {

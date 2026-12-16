@@ -11,7 +11,7 @@ with running_app() as base_url, sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("document.querySelectorAll('.card').length===46")
+    page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     page.evaluate("""project={schemaVersion:2,name:'Limites compactos',nodes:[
         {id:'BX1',key:'enclosure-panel',x:0,y:0,layout:{width:440,height:340,depth:150}},
         {id:'Q1',key:'breaker-3p',x:120,y:180,parentId:'BX1'},

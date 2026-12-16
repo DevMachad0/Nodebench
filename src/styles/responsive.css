@@ -107,7 +107,7 @@ h1 {
   }
   .right button {
     font-size: 11px;
-    padding: 8px;
+    padding: 8px 5px;
     gap: 5px;
   }
   .right .icon {

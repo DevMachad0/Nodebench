@@ -4,6 +4,101 @@
 // dependentes da peça física. O usuário pode corrigir as medidas por instância.
 // A imagem deve ser contida no envelope sem esticar seus eixos ou seus pinos.
 const componentDimensions = {
+  "ethernet-enc28j60": {
+    width: 55, height: 30, depth: 18, approximate: true,
+    note: "Mini módulo Ethernet ENC28J60 genérico com RJ45 e header 2 × 5. Confira as medidas da placa física.", sources: [],
+  },
+  "project-label": { width: 90, height: 25, depth: 0, approximate: true },
+  "usb-host-ch376a": {
+    width: 28, height: 42.91, depth: 16, approximate: true,
+    note: "Envelope ilustrativo da placa USB Host CH376A com conector USB-A e headers. Confira as medidas da variante física.", sources: [],
+  },
+  "keypad-4x4": {
+    width: 70, height: 78.27, depth: 10, approximate: true,
+    note: "Teclado rígido genérico 4×4, incluindo a placa do conector inferior. Confira as medidas da variante física.", sources: [],
+  },
+  "keypad-3x4": {
+    width: 54, height: 75.48, depth: 10, approximate: true,
+    note: "Teclado rígido genérico de três colunas e quatro linhas, incluindo o conector inferior.", sources: [],
+  },
+  "fingerprint-fpm10a": {
+    width: 38, height: 52.85, depth: 22, approximate: true,
+    note: "Envelope ilustrativo do leitor FPM10A em vista frontal/superior, incluindo o conector superior. Confira as medidas da variante física.", sources: [],
+  },
+  "led-traffic-light": {
+    width: 21, height: 56.15, depth: 11, approximate: true,
+    note: "Semáforo de LEDs de 8 mm, com base de quatro pinos. Envelope aproximado, incluindo o header desenhado.", sources: [],
+  },
+  "buzzer-active-module": {
+    width: 20, height: 22.08, depth: 13, approximate: true,
+    note: "Buzzer ativo genérico com driver e conector de três pinos, incluindo o corpo do emissor sonoro.", sources: [],
+  },
+  "microphone-ky038": {
+    width: 20, height: 30.42, depth: 12, approximate: true,
+    note: "KY-038 com cápsula de microfone, trimpot e quatro pinos. Medidas variam entre revisões da placa.", sources: [],
+  },
+  "camera-spi-ir": {
+    width: 60, height: 48.72, depth: 25, approximate: true,
+    note: "Envelope ilustrativo do conjunto de câmera SPI NoIR e iluminador externo. Não é a medida da câmera ArduCAM isolada.", sources: [],
+  },
+  "bluetooth-hc05": {
+    width: 16.5, height: 39.15, depth: 8, approximate: true,
+    note: "HC-05 com placa adaptadora e header de seis pinos abreviado. O envelope inclui o conector desenhado e varia entre placas.",
+    sources: [{ title: "UTCN · módulo HC-05 com placa adaptadora", url: "https://users.utcluj.ro/~rdanescu/pmp-lab8-Bluetooth-EN.pdf" }],
+  },
+  "door-magnetic-contact": {
+    width: 54, height: 42.6, depth: 9, approximate: true,
+    note: "Conjunto ilustrativo do sensor magnético de duas cápsulas, ímã e dois fios abreviados, como na referência visual.", sources: [],
+  },
+  "door-magnetic-digital": {
+    width: 50, height: 25.6, depth: 9, approximate: true,
+    note: "Conjunto reed e ímã com fios abreviados. Envelope ilustrativo do conjunto desenhado, não de uma única cápsula.", sources: [],
+  },
+  "door-magnetic-analog": {
+    width: 42, height: 24.15, depth: 12, approximate: true,
+    note: "Conjunto Hall e ímã genérico para porta, mostrado lado a lado. Confira a montagem física.", sources: [],
+  },
+  "magnetic-analog": {
+    width: 22, height: 30.38, depth: 10, approximate: true,
+    note: "Módulo Hall analógico genérico de três pinos. Envelope de referência, incluindo header.", sources: [],
+  },
+  "magnetic-digital": {
+    width: 22, height: 30.38, depth: 12, approximate: true,
+    note: "Módulo Hall digital genérico de três pinos e comparador. Envelope de referência, incluindo header.", sources: [],
+  },
+  "infrared-analog": {
+    width: 25, height: 34.52, depth: 10, approximate: true,
+    note: "Módulo infravermelho reflexivo analógico genérico. Confira as medidas da placa e dos conectores reais.", sources: [],
+  },
+  "infrared-digital": {
+    width: 25, height: 34.52, depth: 12, approximate: true,
+    note: "Módulo infravermelho reflexivo digital genérico, incluindo o comparador e o conector.", sources: [],
+  },
+  "lock-solenoid": {
+    width: 54, height: 37.8, depth: 28, approximate: true,
+    note: "Trava solenoide genérica com suporte, trinco e fios abreviados. Confira o envelope e o curso do modelo real.", sources: [],
+  },
+  "lock-electromagnetic": {
+    width: 80, height: 50, depth: 20, approximate: true,
+    note: "Envelope ilustrativo do eletroímã e da contraplaca mostrados lado a lado, com fios abreviados.", sources: [],
+  },
+  "lcd-16x2-i2c": {
+    width: 80, height: 36.25, depth: 16, approximate: true,
+    note: "LCD1602 genérico com backpack I2C. O adaptador e seus conectores alteram a profundidade do conjunto.", sources: [],
+  },
+  "lcd-20x4-i2c": {
+    width: 98, height: 60.2, depth: 16, approximate: true,
+    note: "LCD2004 genérico com backpack I2C. Confira o envelope do display e do adaptador reais.", sources: [],
+  },
+  "lcd-128x64-st7920": {
+    width: 93, height: 70, depth: 13, approximate: false,
+    note: "Envelope do QC12864B com controlador ST7920, conforme a ficha da variante de 20 pinos.",
+    sources: [{ title: "QC12864B · dimensões do módulo", url: "https://www.mikrocontroller.net/attachment/253462/Brauchbar_QC12864B.pdf" }],
+  },
+  "oled-128x64-i2c": {
+    width: 27, height: 27, depth: 8, approximate: true,
+    note: "OLED SSD1306 de 0,96 polegada com conector I2C de quatro pinos. Medidas variam entre fabricantes.", sources: [],
+  },
   "input-phase": {
     width: 18, height: 13, depth: 1, approximate: true,
     note: "Marcador de fase externa. As medidas definem apenas o tamanho visual do símbolo na montagem.", sources: [],

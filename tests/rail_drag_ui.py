@@ -10,7 +10,7 @@ with running_app() as base_url, sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error:errors.append(str(error)))
     page.goto(base_url)
-    page.wait_for_function("document.querySelectorAll('.card').length===46")
+    page.wait_for_function("typeof catalog === 'function' && document.querySelectorAll('.card').length===Object.values(models).filter(m=>!m.legacy&&!m.internal).length")
     page.evaluate("""project={schemaVersion:2,name:'Trilho e componentes',nodes:[
         {id:'BX1',key:'enclosure-panel',x:0,y:0,layout:{width:440,height:360,depth:150}},
         {id:'Q1',key:'breaker-1p',x:140,y:170,parentId:'BX1'},

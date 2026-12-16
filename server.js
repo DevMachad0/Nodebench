@@ -8,7 +8,7 @@ import { closeDb } from './server/db.js';
 
 const root = fileURLToPath(new URL('./src/', import.meta.url));
 const publicFolders = new Set(['assets', 'components', 'editor', 'services', 'styles', 'examples', 'pages']);
-const publicPages = new Set(['index.html', 'login.html', 'painel.html']);
+const publicPages = new Set(['entry.html', 'index.html', 'login.html', 'painel.html']);
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -47,7 +47,7 @@ export function createAppServer() {
       reply(400, 'Endereço inválido');
       return;
     }
-    const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1);
+    const relativePath = pathname === '/' ? 'entry.html' : pathname.slice(1);
     const segments = relativePath.split('/');
     const extension = relativePath.slice(relativePath.lastIndexOf('.')).toLowerCase();
     const filename = resolve(root, relativePath);

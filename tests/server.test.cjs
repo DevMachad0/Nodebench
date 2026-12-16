@@ -12,7 +12,7 @@ before(async () => {
 after(() => new Promise((resolve) => server.close(resolve)));
 
 test('serves the editor and every local script, stylesheet and image referenced by its HTML', async () => {
-  const response = await fetch(base);
+  const response = await fetch(`${base}/index.html`);
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/html/);
   const html = await response.text();
@@ -24,6 +24,14 @@ test('serves the editor and every local script, stylesheet and image referenced 
     if (path.endsWith('.js')) assert.match(resource.headers.get('content-type'), /^text\/javascript/);
     if (path.endsWith('.css')) assert.match(resource.headers.get('content-type'), /^text\/css/);
   }));
+});
+
+test('the root serves the session entry page without loading the workbench', async () => {
+  const response = await fetch(base);
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /pages\/entry\.js/);
+  assert.doesNotMatch(html, /editor\/main\.js|id="canvas"/);
 });
 test('serves examples and supports query strings and HEAD without a response body', async () => {
   const example = await fetch(`${base}/examples/organized-panel.json`);

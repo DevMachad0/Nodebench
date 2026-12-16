@@ -211,16 +211,24 @@ window.addEventListener("beforeunload", (event) => {
   try {
     ({ user } = await api("/api/auth/me"));
   } catch (error) {
-    if (error.status === 503 || error.status === 0) {
+    if (error.code === "DB_DISABLED") {
       // Fallback apenas quando o servidor está sem DATA_BASE configurado.
       $("brandLink").removeAttribute("href");
       $("projectOrigin").textContent = "PROJETO LOCAL";
       setSavedStatus("Salvo localmente");
       enableLocalPersistence();
+      document.body.classList.remove("mode-workspace");
+      document.body.classList.add("mode-editor");
       setCanvasLoading(false);
       return;
     }
-    return goToLogin();
+    if (error.status === 401 || error.code === "UNAUTHENTICATED") {
+      return goToLogin();
+    }
+    setSavedStatus("Erro ao verificar sessão", "failed");
+    hint(error.message || "Não foi possível verificar sua sessão. Recarregue a página para tentar novamente.");
+    setCanvasLoading(false);
+    return;
   }
   if (user.mustChangePassword) {
     location.href = "login.html?next=" + encodeURIComponent(location.pathname + location.search);

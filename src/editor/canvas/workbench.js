@@ -31,7 +31,7 @@ function render() {
       "node" + (picked instanceof Set && picked.has(n.id) ? " selected" : "");
     const kind = mechanicalKind(n);
     if (kind) el.classList.add(kind);
-    else el.classList.add("electronic");
+    else if (!parts[n.key].annotation) el.classList.add("electronic");
     Object.assign(el.style, {
       left: n.x + "px",
       top: n.y + "px",
@@ -48,6 +48,11 @@ function render() {
             ? "0"
             : "1";
     el.style.transform = "rotate(" + (n.rotation || 0) + "deg)";
+    if (parts[n.key].annotation) {
+      renderProjectLabel(el, n);
+      nodes.append(el);
+      continue;
+    }
     el.innerHTML =
       '<img draggable="false" alt="' +
       models[n.key].name +
@@ -99,6 +104,7 @@ function render() {
     $("annotations").append(annotation);
     updateNodeAnnotation(n);
     if (kind !== "enclosure") attachRotationHandle(el, n);
+    attachMechanicalLengthHandle(el, n);
     attachBoardControls(el, n);
     parts[n.key].pins.forEach(([name, x, y], i) => {
       const p = document.createElement("span");
@@ -148,10 +154,12 @@ function render() {
   }
   wires();
   $("counts").textContent =
-    project.nodes.length +
+    project.nodes.filter(n => !parts[n.key].annotation).length +
     " componentes   ·   " +
     project.wires.length +
-    " conexões";
+    " conexões" +
+    (project.nodes.some(n => parts[n.key].annotation)
+      ? "   ·   " + project.nodes.filter(n => parts[n.key].annotation).length + " etiquetas" : "");
   $("undo").disabled = !past.length;
   $("redo").disabled = !future.length;
   for (const id of ["pan", "select", "wire"])
@@ -160,6 +168,7 @@ function render() {
     mode === "pan" ? "grab" : mode === "wire" ? "crosshair" : "default";
 }
 function transform() {
+  world.style.setProperty('--view-scale', scale);
   world.style.transform =
     "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
   $("zoom").textContent = Math.round(scale * 100) + "%";

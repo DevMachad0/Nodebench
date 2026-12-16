@@ -1,16 +1,16 @@
 ﻿function catalog() {
+  const normalized = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
   const list = $("catalog"),
-    query = $("search").value.trim().toLocaleLowerCase();
+    query = normalized($("search").value.trim());
   list.replaceChildren();
   let total = 0;
   for (const cat of new Set(Object.values(models).map((m) => m.category))) {
     const entries = Object.entries(models).filter(
       ([k, m]) =>
         !m.legacy &&
+        !m.internal &&
         m.category === cat &&
-        [m.name, m.detail, m.category, ...(m.keywords || [])]
-          .join(" ")
-          .toLocaleLowerCase()
+        normalized([m.name, m.detail, m.category, ...(m.keywords || [])].join(" "))
           .includes(query),
     );
     if (!entries.length) continue;
@@ -26,6 +26,7 @@
     for (const [k, m] of entries) {
       const b = document.createElement("button");
       b.className = "card";
+      b.dataset.key = k;
       b.draggable = true;
       b.title = "Adicionar " + m.name;
       b.innerHTML =

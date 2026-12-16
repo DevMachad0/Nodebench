@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="styles/session.css" />
     <link rel="stylesheet" href="styles/workspace.css" />
   </head>
-  <body>
+  <body class="mode-workspace">
     <header>
       <button class="rail-toggle-btn" id="railToggle" type="button" title="Alternar menu lateral" aria-label="Alternar menu lateral" hidden>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
@@ -184,9 +184,14 @@
                 <i></i>
                 VISTA DE MONTAGEM
               </span>
+              <div class="canvasActions">
+              <button id="addLabel" title="Adicionar etiqueta" aria-label="Adicionar etiqueta">
+                <img class="icon" src="assets/icons/label.svg" alt="" />
+              </button>
               <button id="grid" title="Alternar grade">
                 <img class="icon" src="assets/icons/grid.svg" alt="" />
               </button>
+              </div>
             </div>
             <div id="world">
               <div id="nodes"></div>
@@ -434,6 +439,12 @@
     <script src="components/controllers/arduino-mega-2560.js"></script>
     <script src="components/controllers/mega-wifi-r3.js"></script>
     <script src="components/controllers/esp32-devkitc.js"></script>
+    <script src="services/display-drawing.js"></script>
+    <script src="components/displays/lcd-16x2-i2c.js"></script>
+    <script src="components/displays/lcd-20x4-i2c.js"></script>
+    <script src="components/displays/lcd-128x64-st7920.js"></script>
+    <script src="components/displays/oled-i2c.js"></script>
+    <script src="services/sensor-drawing.js"></script>
     <script src="components/sensors/hc-sr04.js"></script>
     <script src="components/sensors/dht11.js"></script>
     <script src="components/sensors/ir-obstacle.js"></script>
@@ -441,6 +452,10 @@
     <script src="components/sensors/pressure-pipe.js"></script>
     <script src="components/sensors/ntc-probe.js"></script>
     <script src="components/sensors/ds18b20-probe.js"></script>
+    <script src="components/sensors/door-sensors.js"></script>
+    <script src="components/sensors/magnetic-sensors.js"></script>
+    <script src="components/sensors/door-magnetic-contact.js"></script>
+    <script src="components/sensors/infrared-sensors.js"></script>
     <script src="components/passives/resistor.js"></script>
     <script src="components/passives/rotary-potentiometer.js"></script>
     <script src="components/passives/trimpot.js"></script>
@@ -450,6 +465,17 @@
     <script src="components/modules/four-channel-relay.js"></script>
     <script src="components/modules/mb102-power-supply.js"></script>
     <script src="components/modules/lm2596-buck.js"></script>
+    <script src="components/modules/bluetooth-hc05.js"></script>
+    <script src="components/modules/traffic-light.js"></script>
+    <script src="components/modules/active-buzzer.js"></script>
+    <script src="components/modules/microphone-ky038.js"></script>
+    <script src="components/modules/camera-spi-ir.js"></script>
+    <script src="components/modules/matrix-keypads.js"></script>
+    <script src="components/modules/fingerprint-fpm10a.js"></script>
+    <script src="components/modules/usb-host-ch376a.js"></script>
+    <script src="components/modules/ethernet-enc28j60.js"></script>
+    <script src="components/actuators/solenoid-lock.js"></script>
+    <script src="components/actuators/electromagnetic-lock.js"></script>
     <script src="services/power-supply-drawing.js"></script>
     <script src="components/power/tp4056-charger.js"></script>
     <script src="components/power/li-ion-1s-battery.js"></script>
@@ -466,6 +492,7 @@
     <script src="components/enclosures/panel-enclosure.js"></script>
     <script src="components/enclosures/din-rail.js"></script>
     <script src="components/enclosures/wiring-duct.js"></script>
+    <script src="components/enclosures/large-mounting.js"></script>
     <script src="components/prototyping/breadboard.js"></script>
     <script src="services/panel-drawing.js"></script>
     <script src="components/switchgear/single-phase-contactor.js"></script>
@@ -480,6 +507,7 @@
     <script src="editor/dom.js"></script>
     <script src="services/project-migration.js"></script>
     <script src="services/component-dimensions.js"></script>
+    <script src="services/project-labels.js"></script>
     <script src="services/enclosure-layout.js"></script>
     <script src="services/project.js"></script>
     <script src="services/geometry.js"></script>
@@ -490,11 +518,13 @@
     <script src="editor/panels/passive-values.js"></script>
     <script src="editor/panels/pinout.js"></script>
     <script src="editor/tools/rotation.js"></script>
+    <script src="editor/tools/mechanical-length.js"></script>
     <script src="services/wire-routing.js"></script>
     <script src="editor/tools/wiring.js"></script>
     <script src="editor/tools/selection.js"></script>
     <script src="editor/canvas/workbench.js"></script>
     <script src="editor/commands.js"></script>
+    <script src="editor/tools/project-labels.js"></script>
     <script src="editor/panels/layers.js"></script>
     <script src="editor/shortcuts.js"></script>
     <script src="editor/layout.js"></script>

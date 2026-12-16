@@ -38,18 +38,19 @@ function addEnclosureAccessory(box, key) {
   const prefix = models[key].prefix;
   while (project.nodes.some((n) => n.id === prefix + i)) i++;
   const r = enclosureInterior(box),
-    d = parts[key].layoutDefaults;
+    d = parts[key].layoutDefaults,
+    kind = parts[key].kind;
   const node = {
     id: prefix + i,
     key,
     parentId: box.id,
     x: r.x + 12,
-    y: r.y + (key === "rail-din" ? r.height / 2 - d.height : 12),
+    y: r.y + (kind === 'rail' ? r.height / 2 - d.height : 12),
     layout: { ...d, width: Math.max(20, r.width / layoutPixelsPerMm - 12) },
   };
   project.nodes.push(node);
   if (
-    !(key === "wiring-duct"
+    !(kind === 'duct'
       ? findEnclosurePosition(node, box)
       : fitWithinEnclosure(node, box))
   ) {
@@ -95,7 +96,7 @@ function arrangeEnclosure(box, includeLoose = false) {
 }
 function renderEnclosureProperties() {
   const panel = $("enclosurePanel"),
-    nodes = selectedNodes();
+    nodes = selectedNodes().filter(n => !parts[n.key].annotation);
   panel.replaceChildren();
   panel.hidden = !nodes.length;
   if (!nodes.length) return;
@@ -159,7 +160,8 @@ function renderEnclosureProperties() {
         field.textContent = label + " (mm)";
         input.type = "number";
         input.step = "any";
-        input.min = kind === "enclosure" && key !== "depth" ? 60 : 0.1;
+        input.min = kind === "enclosure" && key !== "depth" ? 60 :
+          key === 'width' && (kind === 'rail' || kind === 'duct') ? 20 : 0.1;
         input.max = 2000;
         input.name = key;
         input.value = d[key] || 10;
@@ -180,6 +182,19 @@ function renderEnclosureProperties() {
         updatePhysicalDimensions(single, next);
       };
       panel.append(form);
+    }
+    if (kind === 'rail' || kind === 'duct') {
+      const note = document.createElement('p');
+      note.className = 'layoutHint';
+      note.textContent = 'Comprimento de corte personalizado: digite a medida em milímetros ou arraste a alça na ponta da peça. A seção do perfil é independente do comprimento.';
+      panel.append(note);
+      if (enclosureFor(single)) {
+        const fit = document.createElement('button');
+        fit.className = 'layoutAction';
+        fit.textContent = 'Ajustar comprimento à caixa';
+        fit.onclick = () => fitMechanicalLength(single);
+        panel.append(fit);
+      }
     }
     if (kind === "enclosure") {
       const inner = parts[single.key].interiorFor(layoutDimensions(single));
