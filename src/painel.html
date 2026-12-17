@@ -6,7 +6,7 @@
     <title>Nodebench · Painel</title>
     <script>
       const tab = location.hash.slice(1);
-      const valid = ["overview", "projects", "users", "account"].includes(tab) ? tab : "overview";
+      const valid = ["overview", "projects", "users", "account", "contents"].includes(tab) ? tab : "overview";
       location.replace("./?view=" + valid);
     </script>
   </head>

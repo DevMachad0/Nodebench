@@ -56,6 +56,9 @@ async function ensureIndexes(db) {
     db.collection('sessions').createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection('projects').createIndex({ ownerId: 1, updatedAt: -1 }),
     db.collection('projects').createIndex({ updatedAt: -1 }),
+    db.collection('contents').createIndex({ createdAt: -1 }),
+    db.collection('contents').createIndex({ audience: 1, createdAt: -1 }),
+    db.collection('contents').createIndex({ recipientIds: 1, createdAt: -1 }),
   ]);
 }
 

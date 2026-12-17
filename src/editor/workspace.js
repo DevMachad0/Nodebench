@@ -10,9 +10,11 @@ const ws = {
   drawerProjectId: null,
   projects: { page: 1, search: "", scope: "mine", sort: "updated" },
   users: { page: 1, search: "", role: "", status: "" },
+  contents: { page: 1, search: '' },
 };
 
 const wsMeta = {
+  contents: { eyebrow: 'MATERIAIS DE APOIO', title: 'Conteúdos', subtitle: 'Documentos, vídeos e materiais compartilhados para suas aulas' },
   overview: { eyebrow: "PAINEL", title: "Visão geral", subtitle: "Resumo dos projetos e atividades no banco de dados" },
   projects: { eyebrow: "BANCO DE DADOS", title: "Projetos", subtitle: "Gerencie, visualize detalhes ou abra qualquer circuito na bancada" },
   users: { eyebrow: "ADMINISTRAÇÃO", title: "Usuários", subtitle: "Cadastro, permissões e redefinição de senha" },
@@ -94,7 +96,7 @@ async function setView(name, { projectId, createNew } = {}) {
     btn.classList.toggle("active", btn.dataset.view === name);
   });
 
-  $("wsNewProjectTop").hidden = isEditor || name === "users" || name === "account";
+  $("wsNewProjectTop").hidden = isEditor || name === "users" || name === "account" || name === 'contents';
   $("wsNewUserTop").hidden = name !== "users";
   $("editorAppName").textContent = isEditor ? "Bancada de circuitos" : (wsMeta[name]?.title ?? "Painel");
 
@@ -133,7 +135,7 @@ async function setView(name, { projectId, createNew } = {}) {
   $("wsSubtitle").textContent = meta.subtitle;
   document.querySelectorAll("[data-ws-panel]").forEach((p) => (p.hidden = p.dataset.wsPanel !== name));
 
-  ({ overview: loadWsOverview, projects: loadWsProjects, users: loadWsUsers, account: loadWsAccount })[name]?.();
+  ({ overview: loadWsOverview, projects: loadWsProjects, users: loadWsUsers, account: loadWsAccount, contents: loadWsContents })[name]?.();
 }
 
 document.querySelectorAll("#appRail .rail-item").forEach((btn) => {
@@ -717,7 +719,7 @@ async function initWorkspace(user) {
   } else if (params.get("novo")) {
     refreshWorkspaceCounts();
     await setView("editor", { createNew: true });
-  } else if (["overview", "projects", "users", "account"].includes(requestedView)) {
+  } else if (["overview", "projects", "users", "account", "contents"].includes(requestedView)) {
     setCanvasLoading(false);
     await setView(requestedView);
   } else {

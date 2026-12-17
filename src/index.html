@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="styles/enclosures.css" />
     <link rel="stylesheet" href="styles/session.css" />
     <link rel="stylesheet" href="styles/workspace.css" />
+    <link rel="stylesheet" href="styles/contents.css" />
   </head>
   <body class="mode-workspace">
     <header>
@@ -71,6 +72,10 @@
               <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
               <span class="rail-text">Projetos</span>
               <span class="rail-badge" id="railProjectsCount" hidden>0</span>
+            </button>
+            <button class="rail-item" data-view="contents" type="button" title="Conteúdos">
+              <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 3h10l6 6v12H4Z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg>
+              <span class="rail-text">Conteúdos</span>
             </button>
             <button class="rail-item" data-view="editor" type="button" title="Editor de circuitos">
               <svg class="rail-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
@@ -340,6 +345,17 @@
             <div class="ws-tablewrap"><table class="ws-list" id="wsRecentTable"></table></div>
           </div>
 
+          <div class="ws-panel" data-ws-panel="contents" hidden>
+            <div class="ws-filterbar">
+              <label class="ws-searchbox"><input id="wsContentSearch" type="search" placeholder="Buscar conteúdo pelo título..." aria-label="Buscar conteúdo" /></label>
+              <button id="wsNewContent" class="ws-btn primary" type="button" data-admin hidden>+ Novo conteúdo</button>
+            </div>
+            <p id="wsContentStatus" class="ws-muted" role="status"></p>
+            <div id="wsContentEditor" hidden></div>
+            <section id="wsContentDetails" hidden aria-label="Detalhes do conteúdo"></section>
+            <div id="wsContentList" class="content-grid"></div>
+            <div id="wsContentPager" class="ws-pager"></div>
+          </div>
           <div class="ws-panel" data-ws-panel="projects" hidden>
             <div class="ws-filterbar">
               <label class="ws-searchbox">
@@ -531,6 +547,7 @@
     <script src="editor/main.js"></script>
     <script src="services/api-client.js"></script>
     <script src="editor/cloud-projects.js"></script>
+    <script src="editor/workspace-contents.js"></script>
     <script src="editor/workspace.js"></script>
   </body>
 </html>

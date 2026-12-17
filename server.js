@@ -19,7 +19,7 @@ const contentTypes = {
   '.webp': 'image/webp', '.ico': 'image/x-icon',
 };
 
-export function createAppServer() {
+export function createAppServer(options = {}) {
   return createServer(async (request, response) => {
     const reply = (status, message) => {
       response.writeHead(status, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -27,8 +27,8 @@ export function createAppServer() {
     };
     response.setHeader('X-Content-Type-Options', 'nosniff');
     const [rawPath, rawQuery = ''] = request.url.split('#')[0].split('?');
-    if (rawPath === '/api' || rawPath.startsWith('/api/')) {
-      await handleApi(request, response, rawPath, new URLSearchParams(rawQuery));
+    if (rawPath === '/api' || rawPath.startsWith('/api/') || rawPath.startsWith('/attachments/')) {
+      await handleApi(request, response, rawPath, new URLSearchParams(rawQuery), options);
       return;
     }
     if (!['GET', 'HEAD'].includes(request.method)) {

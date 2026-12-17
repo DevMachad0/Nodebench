@@ -32,6 +32,12 @@ Se você usava o editor abrindo o HTML diretamente, exporte a montagem na aba an
 
 Com `DATA_BASE` definido no `.env`, o sistema passa a exigir login e guarda usuários e projetos no MongoDB (banco `DB_NAME`, padrão `nodebench`). Sem `DATA_BASE`, o editor funciona apenas localmente, sem login. Veja `.env.example`.
 
+A seção **Conteúdos** permite ao administrador publicar materiais com título, descrição e anexos. No seletor de destinatários, escolha **Todos os alunos** ou **Selecionar alunos** e marque os alunos ativos que devem receber o material. O aluno só vê os conteúdos destinados a ele. O acesso direto aos arquivos também exige uma sessão válida e respeita essa permissão, inclusive após alterações de destinatários.
+
+Os arquivos são enviados por streaming para `attachments/<id-do-conteúdo>/<nome-do-arquivo>`, mantendo o nome original; nomes repetidos no mesmo conteúdo recebem um sufixo. A coleção MongoDB `contents` guarda título, descrição, destinatários e, para cada anexo, nome, tipo, tamanho e URL relativa `/attachments/...`. Os bytes dos arquivos ficam no disco. Preserve a pasta `attachments` junto com o backup do banco e use armazenamento persistente em produção.
+
+PDFs, vídeos, áudios e imagens têm visualização na plataforma; documentos Word, planilhas e apresentações podem ser baixados e abertos em um aplicativo compatível. São permitidos até **10 novos anexos por envio**, **500 MB por arquivo**, **1 GB por envio** e **30 anexos por conteúdo**. Ao editar, é possível alterar título, descrição e destinatários, além de acrescentar anexos. Ao excluir um conteúdo, seus anexos também são removidos do disco.
+
 - **Tipos de usuário:** `admin` (gerencia usuários e vê todos os projetos) e `aluno` (vê apenas os próprios projetos).
 - **Primeiro administrador:** criado automaticamente a partir de `ADMIN_EMAIL` e `ADMIN_PASSWORD` quando não há nenhum admin.
 - **Senha provisória:** todo usuário criado (ou com senha redefinida pelo admin) precisa definir uma nova senha no primeiro acesso. Até lá, a API bloqueia as demais rotas.
@@ -56,6 +62,12 @@ Senhas são armazenadas com `scrypt`; a sessão usa cookie `HttpOnly` com `SameS
 | `POST /api/projects` | logado | Cria (`name`, `data`, `description`) |
 | `GET`/`PUT`/`DELETE /api/projects/:id` | dono ou admin | Abre / atualiza / exclui |
 | `GET /api/stats` | logado | Totais de projetos (e de usuários, para admin) |
+| `GET /api/contents` | logado | Lista conteúdos visíveis (`search`, `page`, `limit`) |
+| `GET /api/contents/recipients` | admin | Lista alunos ativos para o seletor de destinatários |
+| `POST /api/contents` | admin | Publica via multipart: `title`, `description`, `audience` (`all`/`selected`), `recipientIds` (array JSON) e `files` |
+| `GET /api/contents/:id` | destinatário ou admin | Consulta metadados e anexos |
+| `PUT`/`DELETE /api/contents/:id` | admin | Edita via multipart ou exclui conteúdo e arquivos |
+| `GET`/`HEAD /attachments/:id/:arquivo` | destinatário ou admin | Visualização com suporte a Range; `?download=1` para baixar |
 
 ## Recursos
 

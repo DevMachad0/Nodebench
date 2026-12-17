@@ -1,5 +1,6 @@
 import { ObjectId } from 'mongodb';
 import { getDb, HttpError } from './db.js';
+import { contentRoutes } from './contents.js';
 import {
   ROLES, SESSION_COOKIE, createRateLimiter, sessionHours, hashPassword, hashToken, newSessionToken,
   parseCookies, passwordProblem, sessionCookie, temporaryPassword, verifyPassword,
@@ -440,6 +441,7 @@ async function stats(ctx) {
 // ---------------------------------------------------------------- roteador
 
 const routes = [
+  ...contentRoutes({ requireUser, sendJson, objectId, cleanText, pagination }),
   ['POST', /^\/api\/auth\/login$/, login],
   ['POST', /^\/api\/auth\/logout$/, logout],
   ['GET', /^\/api\/auth\/me$/, me],
@@ -457,7 +459,7 @@ const routes = [
   ['GET', /^\/api\/stats$/, stats],
 ];
 
-export async function handleApi(request, response, pathname, query) {
+export async function handleApi(request, response, pathname, query, options = {}) {
   try {
     const matching = routes.filter(([, pattern]) => pattern.test(pathname));
     if (!matching.length) throw new HttpError(404, 'Rota não encontrada.');
@@ -467,8 +469,8 @@ export async function handleApi(request, response, pathname, query) {
       throw new HttpError(405, 'Método não permitido.');
     }
     const [, pattern, handler] = route;
-    const db = await getDb();
-    await handler({ request, response, query, db }, ...pathname.match(pattern).slice(1));
+    const db = options.db ?? await getDb();
+    await handler({ request, response, query, db, attachmentsRoot: options.attachmentsRoot }, ...pathname.match(pattern).slice(1));
   } catch (error) {
     if (response.headersSent) return response.end();
     if (error instanceof HttpError) {

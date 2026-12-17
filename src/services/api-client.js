@@ -10,8 +10,11 @@ class ApiError extends Error {
 async function api(path, { method = "GET", body } = {}) {
   const options = { method, credentials: "same-origin", headers: {} };
   if (body !== undefined) {
-    options.headers["Content-Type"] = "application/json";
-    options.body = JSON.stringify(body);
+    if (typeof FormData !== 'undefined' && body instanceof FormData) options.body = body;
+    else {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
   }
   let response;
   try {
